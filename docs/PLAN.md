@@ -2,7 +2,7 @@
 Mark [x] only when all criteria pass. Do tasks in order. A GATE needs human approval.
 
 ## Phase 0: Foundation
-- [ ] T01 Scaffold Vite + React + TS. Done: app runs and builds; .gitignore present.
+- [x] T01 Scaffold Vite + React + TS. Done: app runs and builds; .gitignore present.
 - [ ] T02 `npm run check` = lint, typecheck, content validation, tests, build.
       Done: passes clean and fails on a deliberate error.
 - [ ] T03 GitHub Actions runs check on push. Done: green run.
