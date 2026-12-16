@@ -27,7 +27,7 @@ Mark [x] only when all criteria pass. Do tasks in order. A GATE needs human appr
 - [ ] GATE 2 [HUMAN]: play lesson 1 on a real phone.
 
 ## Phase 3: Retention and rest of MVP
-- [ ] T30 Saved progress with versioning and corrupt-data handling.
+- [x] T30 Saved progress with versioning and corrupt-data handling.
 - [ ] T31 Leitner review queue and mistake deck. Done: tests with a fake clock.
 - [ ] T32 Passport and stamp rule.
 - [ ] T33 Emergency sheet.
