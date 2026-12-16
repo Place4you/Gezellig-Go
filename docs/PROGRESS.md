@@ -1,8 +1,12 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
 Last done: T02
-Next: T03
+Next: T04
 Blocked: nothing
+
+## Waiting for owner
+- T03: GitHub Actions workflow added; a push is needed to confirm a green run (never push in autopilot).
+- T04: choose a licence for code and content ([HUMAN]).
 
 ## Open questions
 - Which licence? (T04)
@@ -11,3 +15,5 @@ Blocked: nothing
 Format: date | task | what changed | verified how | not verified
 2026-12-16 | T01 | Scaffolded Vite 8 + React 19 + TypeScript (strict) with plain CSS variables, folder skeleton from ARCHITECTURE.md and .gitignore | `npm run build` passed; dev server returned HTTP 200 on :5173 | no tests yet (T02); GitHub Pages base path left for T20/T44
 2026-12-16 | T02 | `npm run check` = lint + typecheck + content validation + tests + build; added ESLint, Vitest, Testing Library, Zod and `build:release` (fails on drafts); TypeScript pinned to 5.9 because typescript-eslint 8 rejects TS 7 | clean run passed; a deliberate lint error made check exit 1 | GitHub Actions not set up yet (T03)
+2026-12-16 | T03 | Added `.github/workflows/check.yml` (npm ci + npm run check on push and pull request) | not verified: a green run needs a push, and autopilot never pushes | green run pending owner push
+2026-12-16 | GATE 0 | MVP scope and target user (students) confirmed | owner autopilot pre-approval, recorded in DECISIONS.md | no human review this session

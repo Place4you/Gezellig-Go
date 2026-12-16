@@ -7,7 +7,7 @@ Mark [x] only when all criteria pass. Do tasks in order. A GATE needs human appr
       Done: passes clean and fails on a deliberate error.
 - [ ] T03 GitHub Actions runs check on push. Done: green run.
 - [ ] T04 [HUMAN] Choose a licence for code and content (no licence means others may not reuse it).
-- [ ] GATE 0 [HUMAN]: confirm MVP scope (target user: students).
+- [x] GATE 0 [HUMAN]: confirm MVP scope (target user: students).
 
 ## Phase 1: Content
 - [ ] T10 Zod schemas and validator. Done: rejects missing fields, duplicate ids, broken links.
