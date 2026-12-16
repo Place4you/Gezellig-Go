@@ -1,5 +1,6 @@
 import type { Item } from '../content/schema'
 import AudioButton from './AudioButton'
+import RecordButton from './RecordButton'
 
 export default function PhraseCard({ item }: { item: Item }) {
   return (
@@ -23,6 +24,9 @@ export default function PhraseCard({ item }: { item: Item }) {
       <div className="phrase-card__audio">
         <AudioButton src={item.audio} label="Play" text={item.nl} />
         <AudioButton src={item.audioSlow} label="Slow" text={item.nl} slow />
+      </div>
+      <div className="phrase-card__practice">
+        <RecordButton text={item.nl} />
       </div>
     </li>
   )
