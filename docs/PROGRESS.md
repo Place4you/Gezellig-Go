@@ -1,7 +1,7 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
-Last done: T23
-Next: T24
+Last done: T24
+Next: T30
 Blocked: nothing
 
 ## Waiting for owner
@@ -10,6 +10,7 @@ Blocked: nothing
 - T13: native or fluent speaker must review Module 3 ([HUMAN]). Use `npm run review:export`, fill the comment column with "approved", then `npm run review:import -- --file <csv> --reviewer "Name" --write`.
 - T14: Piper and a Dutch voice model are not installed here, and the voice licence must be chosen and recorded. Script is ready: `npm run audio -- --model <voice.onnx>` (add `--dry-run` first).
 - GATE 1: listen to all audio (needs T14 first).
+- GATE 2: play lesson 1 on a real phone.
 
 ## Open questions
 - Which licence? (T04)
@@ -29,3 +30,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T21 | Typed content loader (`src/lib/content.ts`), lesson hook, phrase cards with register/critical/draft badges, audio buttons (file + Dutch voice fallback), home lesson list | `npm run check` passed (30 tests, incl. lesson cards and audio fallback states) | audio files do not exist yet (T14), so fallback is what plays; phone not checked (GATE 2)
 2026-12-16 | T22 | Record and compare with MediaRecorder (`src/components/RecordButton.tsx`), local playback and retry, mic-denied and unsupported states | `npm run check` passed (33 tests, incl. denied, unsupported, record/stop/playback) | real microphone not tested (needs a phone, GATE 2); recording stays on the device
 2026-12-16 | T23 | Three drill types (listen multiple-choice, translate typing, word order) with DrillCard wiring in the lesson, pure helpers and styles | `npm run check` passed (43 tests, incl. correct/wrong for each drill and deterministic shuffling) | real touch interaction not checked (GATE 2)
+2026-12-16 | T24 | Boss fight reducer and UI (`src/features/lesson/boss.ts`, `BossFight.tsx`): node progress, 2-mistake fail rule, unexpected reply and "Please repeat", reset; content passRule aligned | `npm run check` passed (50 tests, incl. pass, fail, repeat and reset) | real dialogue with a cashier not tested (GATE 2)

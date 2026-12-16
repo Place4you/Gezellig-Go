@@ -337,3 +337,40 @@ a:focus-visible {
   color: var(--color-text);
   font-weight: 600;
 }
+
+.boss {
+  margin-top: calc(var(--space) * 1.5);
+  padding: var(--space);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+}
+
+.boss__rule,
+.boss__progress {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+}
+
+.boss__bubble {
+  padding: var(--space);
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--color-line);
+}
+
+.boss__bubble p {
+  margin: 0 0 0.5rem;
+  color: var(--color-text);
+  font-size: 1.125rem;
+}
+
+.boss button {
+  padding: 0.5rem 0.875rem;
+  margin: 0 0.5rem 0.5rem 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}

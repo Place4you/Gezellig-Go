@@ -5,3 +5,4 @@ Format: date | decision | reason | alternatives
 2026-12-16 | No backend or paid API | Zero cost and privacy | Hosted database, AI chat
 2026-12-16 | Target user: students who understand English | Owner decision | Expats, general newcomers
 2026-12-16 | Repo Place4you/Gezellig-Go, app name Gezellig Go, GitHub Pages | Free, public repo | Cloudflare Pages
+2026-12-16 | Boss fight: 2 mistakes fail, all nodes must be answered | keeps the fight tense but retryable | fail on first mistake, unlimited retries

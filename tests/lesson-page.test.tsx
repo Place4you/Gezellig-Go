@@ -18,7 +18,7 @@ describe('LessonPage', () => {
     const phrases = within(screen.getByRole('list', { name: 'Phrases' }))
     expect(phrases.getAllByRole('listitem')).toHaveLength(6)
     expect(
-      screen.getByText('Excuseer, waar vind ik de melk?'),
+      phrases.getByText('Excuseer, waar vind ik de melk?'),
     ).toBeInTheDocument()
   })
 

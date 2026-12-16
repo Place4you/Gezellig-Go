@@ -1,5 +1,6 @@
 import PhraseCard from '../../components/PhraseCard'
 import { getItems, getLesson } from '../../lib/content'
+import BossFight from './BossFight'
 import DrillCard from './DrillCard'
 
 export default function LessonPage({ lessonId }: { lessonId: string }) {
@@ -38,6 +39,7 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
           />
         ))}
       </section>
+      <BossFight lesson={lesson} items={items} />
     </article>
   )
 }

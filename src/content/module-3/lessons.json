@@ -28,7 +28,7 @@
         { "id": "m3-l1-b1", "itemId": "m3-waar-1" },
         { "id": "m3-l1-b2", "itemId": "m3-waar-5" }
       ],
-      "passRule": "both nodes correct"
+      "passRule": "Finish all nodes with fewer than 2 mistakes."
     }
   },
   {
@@ -60,7 +60,7 @@
         { "id": "m3-l2-b1", "itemId": "m3-kassa-4" },
         { "id": "m3-l2-b2", "itemId": "m3-kassa-6" }
       ],
-      "passRule": "both nodes correct"
+      "passRule": "Finish all nodes with fewer than 2 mistakes."
     }
   },
   {
@@ -92,7 +92,7 @@
         { "id": "m3-l3-b1", "itemId": "m3-kas-2" },
         { "id": "m3-l3-b2", "itemId": "m3-kas-3" }
       ],
-      "passRule": "both nodes correct"
+      "passRule": "Finish all nodes with fewer than 2 mistakes."
     }
   },
   {
@@ -125,7 +125,7 @@
         { "id": "m3-l4-b1", "itemId": "m3-probleem-1" },
         { "id": "m3-l4-b2", "itemId": "m3-probleem-5" }
       ],
-      "passRule": "both nodes correct"
+      "passRule": "Finish all nodes with fewer than 2 mistakes."
     }
   }
 ]
