@@ -15,6 +15,9 @@ export default function HomePage() {
           </li>
         ))}
       </ul>
+      <p className="home-about">
+        <a href="#/about">About this app</a>
+      </p>
     </section>
   )
 }

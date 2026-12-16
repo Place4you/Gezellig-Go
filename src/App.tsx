@@ -1,5 +1,6 @@
 import { useHashRoute } from './lib/hash-router'
 import HomePage from './components/HomePage'
+import AboutPage from './components/AboutPage'
 import LessonPage from './features/lesson/LessonPage'
 import ReviewPage from './features/review/ReviewPage'
 import PassportPage from './features/passport/PassportPage'
@@ -34,6 +35,8 @@ function CurrentPage({ segments }: { segments: string[] }) {
       return <PassportPage />
     case 'emergency':
       return <EmergencyPage />
+    case 'about':
+      return <AboutPage />
     default:
       return <NotFoundPage />
   }

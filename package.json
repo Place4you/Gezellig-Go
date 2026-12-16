@@ -12,6 +12,7 @@
     "review:import": "node scripts/review-sheet.ts import",
     "audio": "node scripts/generate-audio.ts",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run validate:content && npm run test && npm run build",
     "build": "tsc -b && vite build",
     "build:release": "node scripts/validate-content.ts --require-reviewed && tsc -b && vite build",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",

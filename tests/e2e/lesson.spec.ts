@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test'
+
+test('play lesson 1 from start to passport stamp', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Welcome!' })).toBeVisible()
+
+  await page.getByRole('link', { name: /Find what you need/ }).click()
+  await expect(
+    page.getByRole('heading', {
+      name: 'Find what you need in the supermarket.',
+    }),
+  ).toBeVisible()
+
+  await expect(
+    page.getByRole('list', { name: 'Phrases' }).getByRole('listitem'),
+  ).toHaveCount(6)
+
+  const boss = page.getByRole('region', { name: 'Boss fight' })
+  await boss
+    .getByRole('button', { name: 'Excuse me, where can I find the milk?' })
+    .click()
+  await boss
+    .getByRole('button', { name: 'The bread is at the bakery, on the left.' })
+    .click()
+
+  await expect(page.getByText('You passed the boss!')).toBeVisible()
+  await expect(
+    page.getByText('Lesson complete. Your stamp is in the passport.'),
+  ).toBeVisible()
+
+  await page.getByRole('link', { name: 'Passport' }).click()
+  await expect(page.getByText('1 of 4 lessons completed.')).toBeVisible()
+})
+
+test('works offline after the first load', async ({ page, context }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Welcome!' })).toBeVisible()
+
+  await page.evaluate(() => navigator.serviceWorker.ready)
+
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Welcome!' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Emergency' }).click()
+  await expect(page.getByRole('heading', { name: 'Emergency' })).toBeVisible()
+  await context.setOffline(false)
+})

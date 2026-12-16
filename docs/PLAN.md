@@ -38,7 +38,7 @@ Mark [x] only when all criteria pass. Do tasks in order. A GATE needs human appr
 - [ ] T40 PWA offline. Done: lesson and emergency sheet work in airplane mode.
 - [x] T41 Accessibility: keyboard, contrast, labels, text for all audio after answering.
 - [ ] T42 End-to-end test of one lesson.
-- [ ] T43 About page: privacy, credits, licences, "not medical or legal advice".
+- [x] T43 About page: privacy, credits, licences, "not medical or legal advice".
 - [ ] T44 Deploy. Done: public link works on a phone.
 - [ ] GATE 4 [HUMAN]: test with 5-10 newcomers, record results, decide go / change / stop.
 
