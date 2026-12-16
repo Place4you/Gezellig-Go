@@ -4,13 +4,14 @@
   "permission": {
     "edit": "allow",
     "bash": {
-      "*": "ask",
-      "npm run check": "allow",
-      "npm test*": "allow",
-      "git status*": "allow",
-      "git diff*": "allow",
+      "*": "allow",
+      "git push*": "deny",
+      "git reset --hard*": "deny",
+      "git clean*": "deny",
       "rm -rf*": "deny",
-      "git push*": "ask"
+      "Remove-Item*": "deny",
+      "rmdir*": "deny",
+      "del *": "deny"
     }
   }
 }
