@@ -20,7 +20,7 @@ Mark [x] only when all criteria pass. Do tasks in order. A GATE needs human appr
 
 ## Phase 2: One complete lesson
 - [x] T20 App shell, routing that works on the chosen host, mobile layout.
-- [ ] T21 Hook and phrase cards with audio.
+- [x] T21 Hook and phrase cards with audio.
 - [ ] T22 Record and compare, including mic-denied state.
 - [ ] T23 Three drill types with tests.
 - [ ] T24 Boss fight engine with unexpected reply and "please repeat". Done: tests for pass and fail.

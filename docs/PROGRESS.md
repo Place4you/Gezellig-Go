@@ -1,7 +1,7 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
-Last done: T20
-Next: T21
+Last done: T21
+Next: T22
 Blocked: nothing
 
 ## Waiting for owner
@@ -26,3 +26,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T12 | CSV review sheet export/import (`src/lib/review-sheet.ts`, `scripts/review-sheet.ts`); import is a dry run unless `--write`, and only "approved" comments set reviewed | `npm run check` passed (16 tests, incl. CSV escaping, round-trip, approvals, unknown ids); export and dry-run import ran end to end | native review itself is T13 (owner)
 2026-12-16 | T14 | Wrote `scripts/generate-audio.ts` (Piper normal and slow, ffmpeg to mp3, `--dry-run`, `--only`, `--force`) | dry run printed the expected piper/ffmpeg commands; `npm run check` passed | no audio files generated: Piper, a Dutch voice model and its licence are missing (owner)
 2026-12-16 | T20 | App shell with hash routing (`src/lib/hash-router.ts`), bottom nav, mobile-first layout, placeholder pages, Vite base `/Gezellig-Go/` | `npm run check` passed (24 tests, incl. route parsing and App routing); dev server returned HTTP 200 at `/Gezellig-Go/` | real phone layout not checked (GATE 2)
+2026-12-16 | T21 | Typed content loader (`src/lib/content.ts`), lesson hook, phrase cards with register/critical/draft badges, audio buttons (file + Dutch voice fallback), home lesson list | `npm run check` passed (30 tests, incl. lesson cards and audio fallback states) | audio files do not exist yet (T14), so fallback is what plays; phone not checked (GATE 2)

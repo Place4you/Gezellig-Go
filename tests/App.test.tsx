@@ -22,7 +22,11 @@ describe('App', () => {
   it('routes to a lesson from the hash', () => {
     window.location.hash = '#/lesson/m3-l1'
     render(<App />)
-    expect(screen.getByText(/m3-l1/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Find what you need in the supermarket.',
+      }),
+    ).toBeInTheDocument()
   })
 
   it('routes to the emergency page', () => {

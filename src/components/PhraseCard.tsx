@@ -1,0 +1,29 @@
+import type { Item } from '../content/schema'
+import AudioButton from './AudioButton'
+
+export default function PhraseCard({ item }: { item: Item }) {
+  return (
+    <li className="phrase-card">
+      <div className="phrase-card__top">
+        <p lang="nl" className="phrase-card__nl">
+          {item.nl}
+        </p>
+        {item.critical && <span className="badge badge--critical">must know</span>}
+        {import.meta.env.DEV && item.status === 'draft' && (
+          <span className="badge">draft</span>
+        )}
+      </div>
+      <p lang="en" className="phrase-card__en">
+        {item.en}
+      </p>
+      <p className="phrase-card__meta">
+        {item.speaker === 'local' ? 'Local reply' : 'You say'} · {item.register}
+      </p>
+      <p className="phrase-card__tip">{item.pronunciationTip}</p>
+      <div className="phrase-card__audio">
+        <AudioButton src={item.audio} label="Play" text={item.nl} />
+        <AudioButton src={item.audioSlow} label="Slow" text={item.nl} slow />
+      </div>
+    </li>
+  )
+}
