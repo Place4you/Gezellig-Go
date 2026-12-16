@@ -2,6 +2,7 @@
   --color-bg: #fdfcf9;
   --color-text: #1f1b16;
   --color-accent: #f26d21;
+  --color-accent-text: #b3470c;
   --color-muted: #6b6259;
   --color-line: #e7e0d6;
   --radius: 0.75rem;
@@ -43,7 +44,7 @@ body {
 .app-header h1 {
   margin: 0;
   font-size: clamp(1.5rem, 6vw, 2rem);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 main {
@@ -84,7 +85,7 @@ p {
 }
 
 .bottom-nav a[aria-current='page'] {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: 600;
 }
 
@@ -191,7 +192,7 @@ a:focus-visible {
 }
 
 .badge--critical {
-  background: var(--color-accent);
+  background: var(--color-accent-text);
   color: #fff;
 }
 

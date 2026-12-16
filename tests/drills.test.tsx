@@ -37,6 +37,15 @@ describe('ListenDrill', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Correct!')
   })
 
+  it('shows the Dutch text after answering', () => {
+    render(<ListenDrill item={item} pool={pool} />)
+    expect(screen.queryByText('Mag ik een tasje?')).not.toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Could I have a bag?' }),
+    )
+    expect(screen.getByText('Mag ik een tasje?')).toBeInTheDocument()
+  })
+
   it('explains a wrong answer', () => {
     render(<ListenDrill item={item} pool={pool} />)
     fireEvent.click(screen.getByRole('button', { name: 'Thank you!' }))

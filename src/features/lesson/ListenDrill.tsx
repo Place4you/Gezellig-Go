@@ -22,11 +22,12 @@ export default function ListenDrill({
     <div className="drill">
       <p className="drill__prompt">Listen and choose the meaning.</p>
       <AudioButton src={item.audio} label="Play" text={item.nl} />
-      {showText ? (
+      {(showText || answer !== null) && (
         <p lang="nl" className="drill__phrase">
           {item.nl}
         </p>
-      ) : (
+      )}
+      {!showText && answer === null && (
         <button type="button" onClick={() => setShowText(true)}>
           Show text
         </button>

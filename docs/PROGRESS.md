@@ -1,7 +1,7 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
-Last done: T34
-Next: T41
+Last done: T41
+Next: T42
 Blocked: nothing
 
 ## Waiting for owner
@@ -40,3 +40,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T33 | Emergency sheet: 112 call link, huisarts note, every must-know phrase with normal/slow audio, dev-only draft warning | `npm run check` passed (73 tests, incl. the 112 link and the must-know list) | emergency wording not natively reviewed (T13); real call not tested
 2026-12-16 | T34 | Lessons 2-4 render through the same LessonPage from content only, no new components | `npm run check` passed (74 tests, incl. a render test for m3-l2/l3/l4) | phone check still pending (GATE 3)
 2026-12-16 | T40 | Added vite-plugin-pwa: web manifest, SVG icons, service worker precaching all build assets and future mp3 audio | `npm run check` passed (74 tests); build emits `sw.js`, `manifest.webmanifest` and 9 precache entries (342 KiB) | airplane-mode behavior not verified: needs a phone or a real browser
+2026-12-16 | T41 | Accessibility pass: darker accent text for AA contrast (h1, active nav, must-know badge), Dutch text shown automatically after answering a listen drill, all controls native buttons/links with labels | `npm run check` passed (75 tests, incl. text-after-answer) | screen reader and real keyboard focus not tested on a device
