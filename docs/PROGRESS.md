@@ -1,7 +1,7 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
-Last done: T30
-Next: T31
+Last done: T31
+Next: T32
 Blocked: nothing
 
 ## Waiting for owner
@@ -32,3 +32,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T23 | Three drill types (listen multiple-choice, translate typing, word order) with DrillCard wiring in the lesson, pure helpers and styles | `npm run check` passed (43 tests, incl. correct/wrong for each drill and deterministic shuffling) | real touch interaction not checked (GATE 2)
 2026-12-16 | T24 | Boss fight reducer and UI (`src/features/lesson/boss.ts`, `BossFight.tsx`): node progress, 2-mistake fail rule, unexpected reply and "Please repeat", reset; content passRule aligned | `npm run check` passed (50 tests, incl. pass, fail, repeat and reset) | real dialogue with a cashier not tested (GATE 2)
 2026-12-16 | T30 | Versioned localStorage progress (`src/lib/progress.ts`) with Zod schema, backup of corrupt data, blocked-storage fallback, export/import and reset-capable defaults | `npm run check` passed (58 tests, incl. corrupt JSON, wrong version, blocked storage, import errors) | export/import UI not wired into a page yet
+2026-12-16 | T31 | Leitner scheduling and queues (`src/lib/review.ts`): box intervals 0/1/3/7/14 days, mistake deck, due list, review queue | `npm run check` passed (64 tests, incl. fake-clock scheduling, box cap, due order) | review page UI not built yet
