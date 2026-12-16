@@ -11,7 +11,7 @@ Mark [x] only when all criteria pass. Do tasks in order. A GATE needs human appr
 
 ## Phase 1: Content
 - [x] T10 Zod schemas and validator. Done: rejects missing fields, duplicate ids, broken links.
-- [ ] T11 Draft Module 3 (4 lessons, about 25 items, include likely cashier replies).
+- [x] T11 Draft Module 3 (4 lessons, about 25 items, include likely cashier replies).
       Done: validates; everything is "draft".
 - [ ] T12 Export a review sheet (CSV: id, nl, en, register, comment) and import approvals.
 - [ ] T13 [HUMAN] Native or fluent speaker reviews Module 3.

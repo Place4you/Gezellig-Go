@@ -1,7 +1,7 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
-Last done: T10
-Next: T11
+Last done: T11
+Next: T12
 Blocked: nothing
 
 ## Waiting for owner
@@ -10,6 +10,7 @@ Blocked: nothing
 
 ## Open questions
 - Which licence? (T04)
+- Module 3 Dutch wording and pronunciation tips need native review (T13).
 
 ## Log
 Format: date | task | what changed | verified how | not verified
@@ -18,3 +19,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T03 | Added `.github/workflows/check.yml` (npm ci + npm run check on push and pull request) | not verified: a green run needs a push, and autopilot never pushes | green run pending owner push
 2026-12-16 | GATE 0 | MVP scope and target user (students) confirmed | owner autopilot pre-approval, recorded in DECISIONS.md | no human review this session
 2026-12-16 | T10 | Zod schemas for items, lessons, drills and boss; pure validator in `src/lib/content-validation.ts`; fs script; 8 validator tests | `npm run check` passed (9 tests), covering missing fields, duplicate ids, broken links and drafts in release mode | audio file existence not checked yet (T14)
+2026-12-16 | T11 | Drafted Module 3 "Boodschappen": 4 lessons, 25 items incl. cashier replies, all status draft, with drills and boss nodes | `npm run validate:content`: 25 items, 4 lessons OK; `build:release` fails on the drafts as intended | Dutch wording and pronunciation tips not natively reviewed (T13)

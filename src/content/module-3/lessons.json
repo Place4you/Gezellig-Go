@@ -1,0 +1,131 @@
+[
+  {
+    "id": "m3-l1",
+    "moduleId": "module-3",
+    "mission": "Find what you need in the supermarket.",
+    "itemIds": [
+      "m3-waar-1",
+      "m3-waar-2",
+      "m3-waar-3",
+      "m3-waar-4",
+      "m3-waar-5",
+      "m3-waar-6"
+    ],
+    "drills": [
+      {
+        "id": "m3-l1-d1",
+        "type": "listen",
+        "itemIds": ["m3-waar-1", "m3-waar-2"]
+      },
+      {
+        "id": "m3-l1-d2",
+        "type": "translate",
+        "itemIds": ["m3-waar-4"]
+      }
+    ],
+    "boss": {
+      "nodes": [
+        { "id": "m3-l1-b1", "itemId": "m3-waar-1" },
+        { "id": "m3-l1-b2", "itemId": "m3-waar-5" }
+      ],
+      "passRule": "both nodes correct"
+    }
+  },
+  {
+    "id": "m3-l2",
+    "moduleId": "module-3",
+    "mission": "Pay at the checkout.",
+    "itemIds": [
+      "m3-kassa-1",
+      "m3-kassa-2",
+      "m3-kassa-3",
+      "m3-kassa-4",
+      "m3-kassa-5",
+      "m3-kassa-6"
+    ],
+    "drills": [
+      {
+        "id": "m3-l2-d1",
+        "type": "listen",
+        "itemIds": ["m3-kassa-1", "m3-kassa-4"]
+      },
+      {
+        "id": "m3-l2-d2",
+        "type": "order",
+        "itemIds": ["m3-kassa-5", "m3-kassa-6"]
+      }
+    ],
+    "boss": {
+      "nodes": [
+        { "id": "m3-l2-b1", "itemId": "m3-kassa-4" },
+        { "id": "m3-l2-b2", "itemId": "m3-kassa-6" }
+      ],
+      "passRule": "both nodes correct"
+    }
+  },
+  {
+    "id": "m3-l3",
+    "moduleId": "module-3",
+    "mission": "Understand what the cashier says.",
+    "itemIds": [
+      "m3-kas-1",
+      "m3-kas-2",
+      "m3-kas-3",
+      "m3-kas-4",
+      "m3-kas-5",
+      "m3-kas-6"
+    ],
+    "drills": [
+      {
+        "id": "m3-l3-d1",
+        "type": "listen",
+        "itemIds": ["m3-kas-1", "m3-kas-2", "m3-kas-3", "m3-kas-4"]
+      },
+      {
+        "id": "m3-l3-d2",
+        "type": "translate",
+        "itemIds": ["m3-kas-2"]
+      }
+    ],
+    "boss": {
+      "nodes": [
+        { "id": "m3-l3-b1", "itemId": "m3-kas-2" },
+        { "id": "m3-l3-b2", "itemId": "m3-kas-3" }
+      ],
+      "passRule": "both nodes correct"
+    }
+  },
+  {
+    "id": "m3-l4",
+    "moduleId": "module-3",
+    "mission": "Ask for help when something goes wrong.",
+    "itemIds": [
+      "m3-probleem-1",
+      "m3-probleem-2",
+      "m3-probleem-3",
+      "m3-probleem-4",
+      "m3-probleem-5",
+      "m3-probleem-6",
+      "m3-probleem-7"
+    ],
+    "drills": [
+      {
+        "id": "m3-l4-d1",
+        "type": "listen",
+        "itemIds": ["m3-probleem-1", "m3-probleem-2", "m3-probleem-3"]
+      },
+      {
+        "id": "m3-l4-d2",
+        "type": "order",
+        "itemIds": ["m3-probleem-1", "m3-probleem-2"]
+      }
+    ],
+    "boss": {
+      "nodes": [
+        { "id": "m3-l4-b1", "itemId": "m3-probleem-1" },
+        { "id": "m3-l4-b2", "itemId": "m3-probleem-5" }
+      ],
+      "passRule": "both nodes correct"
+    }
+  }
+]
