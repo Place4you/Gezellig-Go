@@ -1,7 +1,7 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
-Last done: T32
-Next: T33
+Last done: T33
+Next: T34
 Blocked: nothing
 
 ## Waiting for owner
@@ -34,3 +34,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T31 | Leitner scheduling and queues (`src/lib/review.ts`): box intervals 0/1/3/7/14 days, mistake deck, due list, review queue | `npm run check` passed (64 tests, incl. fake-clock scheduling, box cap, due order) | review page UI not built yet
 2026-12-16 | T03 | CI green run confirmed by owner: workflow `check` #1 on e3b53d0 completed successfully in 24s | GitHub Actions page shows the successful run on main | none
 2026-12-16 | T32 | Passport page and stamp rule (`src/lib/passport.ts`): lesson stamps + module stamp when all lessons complete; boss pass now saves progress and awards stamps | `npm run check` passed (71 tests, incl. stamp rule, passport page states and boss-to-progress wiring) | stamp visuals not checked on a phone (GATE 2)
+2026-12-16 | T33 | Emergency sheet: 112 call link, huisarts note, every must-know phrase with normal/slow audio, dev-only draft warning | `npm run check` passed (73 tests, incl. the 112 link and the must-know list) | emergency wording not natively reviewed (T13); real call not tested
