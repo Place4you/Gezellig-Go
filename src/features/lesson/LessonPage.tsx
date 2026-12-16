@@ -1,10 +1,14 @@
+import { useState } from 'react'
 import PhraseCard from '../../components/PhraseCard'
-import { getItems, getLesson } from '../../lib/content'
+import { getItems, getLesson, lessons } from '../../lib/content'
+import { awardStamps } from '../../lib/passport'
+import { completeLesson, loadProgress, saveProgress } from '../../lib/progress'
 import BossFight from './BossFight'
 import DrillCard from './DrillCard'
 
 export default function LessonPage({ lessonId }: { lessonId: string }) {
   const lesson = getLesson(lessonId)
+  const [progress, setProgress] = useState(() => loadProgress())
 
   if (!lesson) {
     return (
@@ -16,6 +20,15 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
   }
 
   const items = getItems(lesson.itemIds)
+  const currentLessonId = lesson.id
+
+  function handleBossPassed() {
+    setProgress((current) => {
+      const next = awardStamps(completeLesson(current, currentLessonId), lessons)
+      saveProgress(next)
+      return next
+    })
+  }
 
   return (
     <article>
@@ -39,7 +52,12 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
           />
         ))}
       </section>
-      <BossFight lesson={lesson} items={items} />
+      <BossFight lesson={lesson} items={items} onPassed={handleBossPassed} />
+      {progress.completedLessons.includes(lesson.id) && (
+        <p className="lesson-complete" role="status">
+          Lesson complete. Your stamp is in the passport.
+        </p>
+      )}
     </article>
   )
 }

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Item, Lesson } from '../src/content/schema'
 import BossFight from '../src/features/lesson/BossFight'
 
@@ -53,6 +53,14 @@ describe('BossFight', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Could I have a bag?' }))
     fireEvent.click(screen.getByRole('button', { name: 'Can I pay by card?' }))
     expect(screen.getByRole('status')).toHaveTextContent('You passed the boss!')
+  })
+
+  it('calls onPassed once when the boss is beaten', () => {
+    const onPassed = vi.fn()
+    render(<BossFight lesson={lesson} items={items} onPassed={onPassed} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Could I have a bag?' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Can I pay by card?' }))
+    expect(onPassed).toHaveBeenCalledTimes(1)
   })
 
   it('shows an unexpected reply, lets the learner repeat, then fails after two mistakes', () => {

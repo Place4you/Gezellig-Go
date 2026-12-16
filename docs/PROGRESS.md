@@ -1,11 +1,10 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
-Last done: T31
-Next: T32
+Last done: T32
+Next: T33
 Blocked: nothing
 
 ## Waiting for owner
-- T03: GitHub Actions workflow added; a push is needed to confirm a green run (never push in autopilot).
 - T04: choose a licence for code and content ([HUMAN]).
 - T13: native or fluent speaker must review Module 3 ([HUMAN]). Use `npm run review:export`, fill the comment column with "approved", then `npm run review:import -- --file <csv> --reviewer "Name" --write`.
 - T14: Piper and a Dutch voice model are not installed here, and the voice licence must be chosen and recorded. Script is ready: `npm run audio -- --model <voice.onnx>` (add `--dry-run` first).
@@ -33,3 +32,5 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T24 | Boss fight reducer and UI (`src/features/lesson/boss.ts`, `BossFight.tsx`): node progress, 2-mistake fail rule, unexpected reply and "Please repeat", reset; content passRule aligned | `npm run check` passed (50 tests, incl. pass, fail, repeat and reset) | real dialogue with a cashier not tested (GATE 2)
 2026-12-16 | T30 | Versioned localStorage progress (`src/lib/progress.ts`) with Zod schema, backup of corrupt data, blocked-storage fallback, export/import and reset-capable defaults | `npm run check` passed (58 tests, incl. corrupt JSON, wrong version, blocked storage, import errors) | export/import UI not wired into a page yet
 2026-12-16 | T31 | Leitner scheduling and queues (`src/lib/review.ts`): box intervals 0/1/3/7/14 days, mistake deck, due list, review queue | `npm run check` passed (64 tests, incl. fake-clock scheduling, box cap, due order) | review page UI not built yet
+2026-12-16 | T03 | CI green run confirmed by owner: workflow `check` #1 on e3b53d0 completed successfully in 24s | GitHub Actions page shows the successful run on main | none
+2026-12-16 | T32 | Passport page and stamp rule (`src/lib/passport.ts`): lesson stamps + module stamp when all lessons complete; boss pass now saves progress and awards stamps | `npm run check` passed (71 tests, incl. stamp rule, passport page states and boss-to-progress wiring) | stamp visuals not checked on a phone (GATE 2)

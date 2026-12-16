@@ -5,7 +5,7 @@ Mark [x] only when all criteria pass. Do tasks in order. A GATE needs human appr
 - [x] T01 Scaffold Vite + React + TS. Done: app runs and builds; .gitignore present.
 - [x] T02 `npm run check` = lint, typecheck, content validation, tests, build.
       Done: passes clean and fails on a deliberate error.
-- [ ] T03 GitHub Actions runs check on push. Done: green run.
+- [x] T03 GitHub Actions runs check on push. Done: green run.
 - [ ] T04 [HUMAN] Choose a licence for code and content (no licence means others may not reuse it).
 - [x] GATE 0 [HUMAN]: confirm MVP scope (target user: students).
 
@@ -29,7 +29,7 @@ Mark [x] only when all criteria pass. Do tasks in order. A GATE needs human appr
 ## Phase 3: Retention and rest of MVP
 - [x] T30 Saved progress with versioning and corrupt-data handling.
 - [x] T31 Leitner review queue and mistake deck. Done: tests with a fake clock.
-- [ ] T32 Passport and stamp rule.
+- [x] T32 Passport and stamp rule.
 - [ ] T33 Emergency sheet.
 - [ ] T34 Lessons 2-4 wired up from data only (no new components).
 - [ ] GATE 3 [HUMAN]: finish the whole module.

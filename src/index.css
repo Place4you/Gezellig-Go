@@ -374,3 +374,44 @@ a:focus-visible {
   font: inherit;
   cursor: pointer;
 }
+
+.lesson-complete {
+  margin-top: var(--space);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.stamp-grid {
+  list-style: none;
+  margin: var(--space) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.stamp {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: var(--space);
+  border: 2px dashed var(--color-line);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.stamp.is-earned {
+  border: 2px solid var(--color-accent);
+  color: var(--color-text);
+}
+
+.stamp--module {
+  grid-column: 1 / -1;
+}
+
+.stamp__icon {
+  font-size: 1.5rem;
+  color: var(--color-accent);
+}

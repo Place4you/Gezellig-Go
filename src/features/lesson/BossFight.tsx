@@ -1,4 +1,4 @@
-import { useReducer } from 'react'
+import { useEffect, useRef, useReducer } from 'react'
 import type { Item, Lesson } from '../../content/schema'
 import AudioButton from '../../components/AudioButton'
 import { bossReducer, createBossState, maxStrikes } from './boss'
@@ -7,9 +7,11 @@ import { buildOptions } from './drills'
 export default function BossFight({
   lesson,
   items,
+  onPassed,
 }: {
   lesson: Lesson
   items: Item[]
+  onPassed?: () => void
 }) {
   const [state, dispatch] = useReducer(
     (current: ReturnType<typeof createBossState>, event: Parameters<typeof bossReducer>[1]) =>
@@ -17,6 +19,16 @@ export default function BossFight({
     undefined,
     createBossState,
   )
+  const passedOnce = useRef(false)
+
+  useEffect(() => {
+    if (state.status === 'passed' && !passedOnce.current) {
+      passedOnce.current = true
+      onPassed?.()
+    } else if (state.status !== 'passed') {
+      passedOnce.current = false
+    }
+  }, [state.status, onPassed])
 
   const itemsById = new Map(items.map((item) => [item.id, item]))
   const node = lesson.boss.nodes[state.nodeIndex]
