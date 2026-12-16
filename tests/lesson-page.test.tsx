@@ -40,6 +40,16 @@ describe('LessonPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('renders the remaining lessons from data only', () => {
+    for (const lessonId of ['m3-l2', 'm3-l3', 'm3-l4']) {
+      window.location.hash = `#/lesson/${lessonId}`
+      render(<App />)
+      const phrases = within(screen.getByRole('list', { name: 'Phrases' }))
+      expect(phrases.getAllByRole('listitem').length).toBeGreaterThan(0)
+      cleanup()
+    }
+  })
+
   it('saves progress and a stamp when the boss is beaten', () => {
     window.location.hash = '#/lesson/m3-l1'
     render(<App />)

@@ -1,7 +1,7 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
-Last done: T33
-Next: T34
+Last done: T34
+Next: T40
 Blocked: nothing
 
 ## Waiting for owner
@@ -10,6 +10,7 @@ Blocked: nothing
 - T14: Piper and a Dutch voice model are not installed here, and the voice licence must be chosen and recorded. Script is ready: `npm run audio -- --model <voice.onnx>` (add `--dry-run` first).
 - GATE 1: listen to all audio (needs T14 first).
 - GATE 2: play lesson 1 on a real phone.
+- GATE 3: finish the whole module on a phone.
 
 ## Open questions
 - Which licence? (T04)
@@ -35,3 +36,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T03 | CI green run confirmed by owner: workflow `check` #1 on e3b53d0 completed successfully in 24s | GitHub Actions page shows the successful run on main | none
 2026-12-16 | T32 | Passport page and stamp rule (`src/lib/passport.ts`): lesson stamps + module stamp when all lessons complete; boss pass now saves progress and awards stamps | `npm run check` passed (71 tests, incl. stamp rule, passport page states and boss-to-progress wiring) | stamp visuals not checked on a phone (GATE 2)
 2026-12-16 | T33 | Emergency sheet: 112 call link, huisarts note, every must-know phrase with normal/slow audio, dev-only draft warning | `npm run check` passed (73 tests, incl. the 112 link and the must-know list) | emergency wording not natively reviewed (T13); real call not tested
+2026-12-16 | T34 | Lessons 2-4 render through the same LessonPage from content only, no new components | `npm run check` passed (74 tests, incl. a render test for m3-l2/l3/l4) | phone check still pending (GATE 3)

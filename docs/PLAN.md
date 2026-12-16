@@ -31,7 +31,7 @@ Mark [x] only when all criteria pass. Do tasks in order. A GATE needs human appr
 - [x] T31 Leitner review queue and mistake deck. Done: tests with a fake clock.
 - [x] T32 Passport and stamp rule.
 - [x] T33 Emergency sheet.
-- [ ] T34 Lessons 2-4 wired up from data only (no new components).
+- [x] T34 Lessons 2-4 wired up from data only (no new components).
 - [ ] GATE 3 [HUMAN]: finish the whole module.
 
 ## Phase 4: Release and test
