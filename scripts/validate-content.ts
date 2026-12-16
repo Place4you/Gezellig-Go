@@ -1,7 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import {
+  validateContent,
+  type ContentFile,
+} from '../src/lib/content-validation.ts'
 
-// Minimal content validator (T02). T10 replaces it with the Zod schemas.
 // Usage: node scripts/validate-content.ts [--require-reviewed]
 
 const contentDir = 'src/content'
@@ -17,36 +20,18 @@ function listJsonFiles(dir: string): string[] {
 }
 
 const errors: string[] = []
-const seenIds = new Map<string, string>()
+const files: ContentFile[] = []
 
-for (const file of listJsonFiles(contentDir)) {
-  let data: unknown
+for (const path of listJsonFiles(contentDir)) {
   try {
-    data = JSON.parse(readFileSync(file, 'utf8'))
+    files.push({ path, data: JSON.parse(readFileSync(path, 'utf8')) })
   } catch (error) {
-    errors.push(`${file}: invalid JSON (${(error as Error).message})`)
-    continue
-  }
-
-  const entries = Array.isArray(data) ? data : [data]
-  for (const entry of entries) {
-    if (typeof entry !== 'object' || entry === null) continue
-    const record = entry as Record<string, unknown>
-
-    if (typeof record.id === 'string') {
-      const previous = seenIds.get(record.id)
-      if (previous) {
-        errors.push(`${file}: duplicate id "${record.id}" (also in ${previous})`)
-      } else {
-        seenIds.set(record.id, file)
-      }
-    }
-
-    if (requireReviewed && record.status === 'draft') {
-      errors.push(`${file}: "${String(record.id)}" is still a draft`)
-    }
+    errors.push(`${path}: invalid JSON (${(error as Error).message})`)
   }
 }
+
+const result = validateContent(files, { requireReviewed })
+errors.push(...result.errors)
 
 if (errors.length > 0) {
   console.error(`Content validation failed with ${errors.length} error(s):`)
@@ -54,4 +39,8 @@ if (errors.length > 0) {
   process.exit(1)
 }
 
-console.log(`Content OK: ${seenIds.size} item(s), ${requireReviewed ? 'all reviewed' : 'drafts allowed'}.`)
+console.log(
+  `Content OK: ${result.items.size} item(s), ${result.lessons.size} lesson(s), ${
+    requireReviewed ? 'all reviewed' : 'drafts allowed'
+  }.`,
+)
