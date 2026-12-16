@@ -1,5 +1,6 @@
 import PhraseCard from '../../components/PhraseCard'
 import { getItems, getLesson } from '../../lib/content'
+import DrillCard from './DrillCard'
 
 export default function LessonPage({ lessonId }: { lessonId: string }) {
   const lesson = getLesson(lessonId)
@@ -21,11 +22,22 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
         <p className="lesson-header__label">Mission</p>
         <h2>{lesson.mission}</h2>
       </header>
-      <ol className="phrase-list">
+      <ol className="phrase-list" aria-label="Phrases">
         {items.map((item) => (
           <PhraseCard key={item.id} item={item} />
         ))}
       </ol>
+      <section className="practice" aria-label="Practice">
+        <h3>Practice</h3>
+        {lesson.drills.map((drill) => (
+          <DrillCard
+            key={drill.id}
+            drill={drill}
+            items={getItems(drill.itemIds)}
+            pool={items}
+          />
+        ))}
+      </section>
     </article>
   )
 }

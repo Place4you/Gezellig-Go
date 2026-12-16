@@ -239,3 +239,101 @@ a:focus-visible {
   max-width: 100%;
   height: 2rem;
 }
+
+.practice h3 {
+  margin-bottom: 0.75rem;
+}
+
+.drill-card {
+  padding: var(--space);
+  margin-bottom: var(--space);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.drill {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.drill__prompt {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.drill__phrase {
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--color-text);
+}
+
+.drill__translation {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.drill__options {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.drill__options button,
+.drill__tokens button,
+.drill form button {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.drill__options button.is-correct {
+  border-color: #2e7d32;
+  background: #e8f5e9;
+}
+
+.drill__options button.is-wrong {
+  border-color: #c62828;
+  background: #ffebee;
+}
+
+.drill__options button:disabled,
+.drill__tokens button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.drill input {
+  padding: 0.5rem;
+  margin-right: 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.drill__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.drill__answer {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--color-text);
+}
+
+.drill [role='status'] {
+  color: var(--color-text);
+  font-weight: 600;
+}

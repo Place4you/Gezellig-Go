@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
 
@@ -15,7 +15,8 @@ describe('LessonPage', () => {
         name: 'Find what you need in the supermarket.',
       }),
     ).toBeInTheDocument()
-    expect(screen.getAllByRole('listitem')).toHaveLength(6)
+    const phrases = within(screen.getByRole('list', { name: 'Phrases' }))
+    expect(phrases.getAllByRole('listitem')).toHaveLength(6)
     expect(
       screen.getByText('Excuseer, waar vind ik de melk?'),
     ).toBeInTheDocument()

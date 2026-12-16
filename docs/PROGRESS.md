@@ -1,7 +1,7 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
-Last done: T22
-Next: T23
+Last done: T23
+Next: T24
 Blocked: nothing
 
 ## Waiting for owner
@@ -28,3 +28,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T20 | App shell with hash routing (`src/lib/hash-router.ts`), bottom nav, mobile-first layout, placeholder pages, Vite base `/Gezellig-Go/` | `npm run check` passed (24 tests, incl. route parsing and App routing); dev server returned HTTP 200 at `/Gezellig-Go/` | real phone layout not checked (GATE 2)
 2026-12-16 | T21 | Typed content loader (`src/lib/content.ts`), lesson hook, phrase cards with register/critical/draft badges, audio buttons (file + Dutch voice fallback), home lesson list | `npm run check` passed (30 tests, incl. lesson cards and audio fallback states) | audio files do not exist yet (T14), so fallback is what plays; phone not checked (GATE 2)
 2026-12-16 | T22 | Record and compare with MediaRecorder (`src/components/RecordButton.tsx`), local playback and retry, mic-denied and unsupported states | `npm run check` passed (33 tests, incl. denied, unsupported, record/stop/playback) | real microphone not tested (needs a phone, GATE 2); recording stays on the device
+2026-12-16 | T23 | Three drill types (listen multiple-choice, translate typing, word order) with DrillCard wiring in the lesson, pure helpers and styles | `npm run check` passed (43 tests, incl. correct/wrong for each drill and deterministic shuffling) | real touch interaction not checked (GATE 2)
