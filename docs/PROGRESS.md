@@ -1,7 +1,7 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
-Last done: T41
-Next: T42
+Last done: T42
+Next: T44
 Blocked: nothing
 
 ## Waiting for owner
@@ -11,7 +11,7 @@ Blocked: nothing
 - GATE 1: listen to all audio (needs T14 first).
 - GATE 2: play lesson 1 on a real phone.
 - GATE 3: finish the whole module on a phone.
-- T40: PWA is built (manifest + service worker precaching all assets), but the airplane-mode check needs a phone or a real browser.
+- T44: deploy needs a push to GitHub Pages, which autopilot never does.
 
 ## Open questions
 - Which licence? (T04)
@@ -42,3 +42,5 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T40 | Added vite-plugin-pwa: web manifest, SVG icons, service worker precaching all build assets and future mp3 audio | `npm run check` passed (74 tests); build emits `sw.js`, `manifest.webmanifest` and 9 precache entries (342 KiB) | airplane-mode behavior not verified: needs a phone or a real browser
 2026-12-16 | T41 | Accessibility pass: darker accent text for AA contrast (h1, active nav, must-know badge), Dutch text shown automatically after answering a listen drill, all controls native buttons/links with labels | `npm run check` passed (75 tests, incl. text-after-answer) | screen reader and real keyboard focus not tested on a device
 2026-12-16 | T43 | About page (privacy, credits, licences, disclaimer) with a home link and route; done out of order while the Playwright browser downloaded | `npm run check` passed (76 tests, incl. About page content) | licence section still waits for the owner's choice (T04)
+2026-12-16 | T42 | Playwright e2e: full lesson 1 flow to a passport stamp, plus an offline test; `npm run test:e2e` | `npm run test:e2e`: 2 passed in Chromium | not run in CI (needs a push); phone not tested (GATE 2/3)
+2026-12-16 | T40 | Offline behavior verified by the e2e test: with the browser offline after one load, home, lesson and emergency sheet still open from the service worker cache | `npm run test:e2e`: offline test passed | real phone airplane mode still belongs to GATE 2/3

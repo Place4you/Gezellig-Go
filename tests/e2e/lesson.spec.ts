@@ -42,6 +42,13 @@ test('works offline after the first load', async ({ page, context }) => {
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Welcome!' })).toBeVisible()
 
+  await page.getByRole('link', { name: /Find what you need/ }).click()
+  await expect(
+    page.getByRole('heading', {
+      name: 'Find what you need in the supermarket.',
+    }),
+  ).toBeVisible()
+
   await page.getByRole('link', { name: 'Emergency' }).click()
   await expect(page.getByRole('heading', { name: 'Emergency' })).toBeVisible()
   await context.setOffline(false)
