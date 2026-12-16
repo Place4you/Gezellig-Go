@@ -8,6 +8,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "validate:content": "node scripts/validate-content.ts",
+    "review:export": "node scripts/review-sheet.ts export",
+    "review:import": "node scripts/review-sheet.ts import",
     "test": "vitest run",
     "check": "npm run lint && npm run typecheck && npm run validate:content && npm run test && npm run build",
     "build": "tsc -b && vite build",
