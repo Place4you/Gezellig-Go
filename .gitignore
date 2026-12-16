@@ -5,6 +5,10 @@ node_modules
 dist
 dist-ssr
 
+# Test output
+test-results
+playwright-report
+
 # Logs
 logs
 *.log
