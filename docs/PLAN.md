@@ -19,7 +19,7 @@ Mark [x] only when all criteria pass. Do tasks in order. A GATE needs human appr
 - [ ] GATE 1 [HUMAN]: listen to all audio.
 
 ## Phase 2: One complete lesson
-- [ ] T20 App shell, routing that works on the chosen host, mobile layout.
+- [x] T20 App shell, routing that works on the chosen host, mobile layout.
 - [ ] T21 Hook and phrase cards with audio.
 - [ ] T22 Record and compare, including mic-denied state.
 - [ ] T23 Three drill types with tests.

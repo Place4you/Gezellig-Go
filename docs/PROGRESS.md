@@ -1,7 +1,7 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
-Last done: T12
-Next: T20
+Last done: T20
+Next: T21
 Blocked: nothing
 
 ## Waiting for owner
@@ -25,3 +25,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T11 | Drafted Module 3 "Boodschappen": 4 lessons, 25 items incl. cashier replies, all status draft, with drills and boss nodes | `npm run validate:content`: 25 items, 4 lessons OK; `build:release` fails on the drafts as intended | Dutch wording and pronunciation tips not natively reviewed (T13)
 2026-12-16 | T12 | CSV review sheet export/import (`src/lib/review-sheet.ts`, `scripts/review-sheet.ts`); import is a dry run unless `--write`, and only "approved" comments set reviewed | `npm run check` passed (16 tests, incl. CSV escaping, round-trip, approvals, unknown ids); export and dry-run import ran end to end | native review itself is T13 (owner)
 2026-12-16 | T14 | Wrote `scripts/generate-audio.ts` (Piper normal and slow, ffmpeg to mp3, `--dry-run`, `--only`, `--force`) | dry run printed the expected piper/ffmpeg commands; `npm run check` passed | no audio files generated: Piper, a Dutch voice model and its licence are missing (owner)
+2026-12-16 | T20 | App shell with hash routing (`src/lib/hash-router.ts`), bottom nav, mobile-first layout, placeholder pages, Vite base `/Gezellig-Go/` | `npm run check` passed (24 tests, incl. route parsing and App routing); dev server returned HTTP 200 at `/Gezellig-Go/` | real phone layout not checked (GATE 2)

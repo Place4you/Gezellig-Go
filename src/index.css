@@ -3,8 +3,10 @@
   --color-text: #1f1b16;
   --color-accent: #f26d21;
   --color-muted: #6b6259;
+  --color-line: #e7e0d6;
   --radius: 0.75rem;
   --space: 1rem;
+  --nav-height: 4rem;
 
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   line-height: 1.5;
@@ -20,19 +22,74 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+}
+
+.app-header {
+  padding: var(--space) var(--space) 0;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  color: var(--color-accent);
 }
 
 main {
+  flex: 1;
+  width: 100%;
   max-width: 40rem;
   margin: 0 auto;
   padding: var(--space);
 }
 
-h1 {
-  color: var(--color-accent);
+h2 {
+  margin-top: 0;
 }
 
 p {
   color: var(--color-muted);
+}
+
+.bottom-nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-line);
+}
+
+.bottom-nav a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.25rem;
+  color: var(--color-muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+
+.bottom-nav a[aria-current='page'] {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.bottom-nav a:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
