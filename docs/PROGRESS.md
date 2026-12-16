@@ -1,13 +1,15 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
 Last done: T12
-Next: T14
+Next: T20
 Blocked: nothing
 
 ## Waiting for owner
 - T03: GitHub Actions workflow added; a push is needed to confirm a green run (never push in autopilot).
 - T04: choose a licence for code and content ([HUMAN]).
 - T13: native or fluent speaker must review Module 3 ([HUMAN]). Use `npm run review:export`, fill the comment column with "approved", then `npm run review:import -- --file <csv> --reviewer "Name" --write`.
+- T14: Piper and a Dutch voice model are not installed here, and the voice licence must be chosen and recorded. Script is ready: `npm run audio -- --model <voice.onnx>` (add `--dry-run` first).
+- GATE 1: listen to all audio (needs T14 first).
 
 ## Open questions
 - Which licence? (T04)
@@ -22,3 +24,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T10 | Zod schemas for items, lessons, drills and boss; pure validator in `src/lib/content-validation.ts`; fs script; 8 validator tests | `npm run check` passed (9 tests), covering missing fields, duplicate ids, broken links and drafts in release mode | audio file existence not checked yet (T14)
 2026-12-16 | T11 | Drafted Module 3 "Boodschappen": 4 lessons, 25 items incl. cashier replies, all status draft, with drills and boss nodes | `npm run validate:content`: 25 items, 4 lessons OK; `build:release` fails on the drafts as intended | Dutch wording and pronunciation tips not natively reviewed (T13)
 2026-12-16 | T12 | CSV review sheet export/import (`src/lib/review-sheet.ts`, `scripts/review-sheet.ts`); import is a dry run unless `--write`, and only "approved" comments set reviewed | `npm run check` passed (16 tests, incl. CSV escaping, round-trip, approvals, unknown ids); export and dry-run import ran end to end | native review itself is T13 (owner)
+2026-12-16 | T14 | Wrote `scripts/generate-audio.ts` (Piper normal and slow, ffmpeg to mp3, `--dry-run`, `--only`, `--force`) | dry run printed the expected piper/ffmpeg commands; `npm run check` passed | no audio files generated: Piper, a Dutch voice model and its licence are missing (owner)
