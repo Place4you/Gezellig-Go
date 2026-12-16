@@ -1,7 +1,7 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 0
 Last done: T34
-Next: T40
+Next: T41
 Blocked: nothing
 
 ## Waiting for owner
@@ -11,10 +11,12 @@ Blocked: nothing
 - GATE 1: listen to all audio (needs T14 first).
 - GATE 2: play lesson 1 on a real phone.
 - GATE 3: finish the whole module on a phone.
+- T40: PWA is built (manifest + service worker precaching all assets), but the airplane-mode check needs a phone or a real browser.
 
 ## Open questions
 - Which licence? (T04)
 - Module 3 Dutch wording and pronunciation tips need native review (T13).
+- PWA icons are SVG only; an install prompt may want 192/512 PNG icons.
 
 ## Log
 Format: date | task | what changed | verified how | not verified
@@ -37,3 +39,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T32 | Passport page and stamp rule (`src/lib/passport.ts`): lesson stamps + module stamp when all lessons complete; boss pass now saves progress and awards stamps | `npm run check` passed (71 tests, incl. stamp rule, passport page states and boss-to-progress wiring) | stamp visuals not checked on a phone (GATE 2)
 2026-12-16 | T33 | Emergency sheet: 112 call link, huisarts note, every must-know phrase with normal/slow audio, dev-only draft warning | `npm run check` passed (73 tests, incl. the 112 link and the must-know list) | emergency wording not natively reviewed (T13); real call not tested
 2026-12-16 | T34 | Lessons 2-4 render through the same LessonPage from content only, no new components | `npm run check` passed (74 tests, incl. a render test for m3-l2/l3/l4) | phone check still pending (GATE 3)
+2026-12-16 | T40 | Added vite-plugin-pwa: web manifest, SVG icons, service worker precaching all build assets and future mp3 audio | `npm run check` passed (74 tests); build emits `sw.js`, `manifest.webmanifest` and 9 precache entries (342 KiB) | airplane-mode behavior not verified: needs a phone or a real browser
