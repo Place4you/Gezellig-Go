@@ -123,8 +123,9 @@ a {
 
 .app-header__logo {
   display: block;
-  height: 2.5rem;
+  height: clamp(3rem, 9vw, 3.75rem);
   width: auto;
+  max-width: 100%;
 }
 
 main {
