@@ -1,4 +1,5 @@
 import AudioButton from '../../components/AudioButton'
+import DraftNotice from '../../components/DraftNotice'
 import { PhoneIcon } from '../../components/icons'
 import type { Item } from '../../content/schema'
 import { items } from '../../lib/content'
@@ -46,6 +47,7 @@ export default function EmergencyPage() {
           These phrases are drafts and still need native review.
         </p>
       )}
+      <DraftNotice />
       <ul className="emergency-list" aria-label="Must-know phrases">
         {critical.map((item) => (
           <li key={item.id} className="emergency-item">

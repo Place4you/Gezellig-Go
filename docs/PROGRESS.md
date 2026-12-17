@@ -1,8 +1,8 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
-Phase: 0
-Last done: T42
-Next: T44
-Blocked: nothing
+Phase: 4
+Last done: QA fixes (Review system, intervals, accessibility, storage)
+Next: T44 public deploy check on a phone; GATE 2/3
+Blocked: T14 audio, T13 native review
 
 ## Waiting for owner
 - T04: choose a licence for code and content ([HUMAN]).
@@ -45,3 +45,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T42 | Playwright e2e: full lesson 1 flow to a passport stamp, plus an offline test; `npm run test:e2e` | `npm run test:e2e`: 2 passed in Chromium | not run in CI (needs a push); phone not tested (GATE 2/3)
 2026-12-16 | T40 | Offline behavior verified by the e2e test: with the browser offline after one load, home, lesson and emergency sheet still open from the service worker cache | `npm run test:e2e`: offline test passed | real phone airplane mode still belongs to GATE 2/3
 2026-12-17 | T44 (part) | Switched Vite base from `/Gezellig-Go/` to `/` for Netlify; added `netlify.toml` (build `npm run build`, publish `dist`, Node 22); Playwright URLs moved to the root; ARCHITECTURE, DECISIONS and PLAN updated | `npm run check` passed (76 tests, build precaches 9 entries); preview at http://localhost:4173/ rendered the home page with no console or page errors; `npm run test:e2e`: 2 passed | the public Netlify site still needs a redeploy (push) and a phone check
+2026-12-17 | QA | Review system built (self-assessed Again/Got it on the existing Leitner engine); intervals now 1/2/4/8/16 days; blocked-storage crash fixed; focus ring, Show text target and lesson-card names fixed; production draft notice; iOS voiceschanged handling; PNG PWA icons | npm run check passed (20 files, 92 tests; build precaches 13 entries); npm run test:e2e 2 passed; audit suite 63 passed | real phone, iOS and recorded audio still need the owner

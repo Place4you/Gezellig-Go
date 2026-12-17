@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DraftNotice from '../../components/DraftNotice'
 import PhraseCard from '../../components/PhraseCard'
 import { getItems, getLesson, lessons } from '../../lib/content'
 import { awardStamps } from '../../lib/passport'
@@ -36,6 +37,7 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
         <p className="lesson-header__label">Mission</p>
         <h2>{lesson.mission}</h2>
       </header>
+      <DraftNotice />
       <ol className="phrase-list" aria-label="Phrases">
         {items.map((item) => (
           <PhraseCard key={item.id} item={item} />

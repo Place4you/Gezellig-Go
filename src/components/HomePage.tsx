@@ -69,6 +69,9 @@ export default function HomePage() {
               <a
                 className={isDone ? 'lesson-card is-done' : 'lesson-card'}
                 href={`#/lesson/${lesson.id}`}
+                aria-label={`${lesson.mission} ${phraseCount} phrases${
+                  isDone ? ', completed' : ''
+                }`}
               >
                 <span className="lesson-card__body">
                   <span className="lesson-card__mission">{lesson.mission}</span>

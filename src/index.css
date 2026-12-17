@@ -86,7 +86,9 @@ a {
 }
 
 :where(a, button, input, [tabindex]):focus-visible {
-  outline: none;
+  /* Outline (not only box-shadow) so card shadows cannot hide the focus ring. */
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
   box-shadow: var(--focus-ring);
 }
 
@@ -952,6 +954,103 @@ main {
   color: var(--color-sage-strong);
 }
 
+/* Review */
+.review-session {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.review-session__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.review-session__head p {
+  margin: 0;
+}
+
+.review-progress {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+
+.review-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-sage);
+  transition: width 0.25s ease;
+}
+
+.review-card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.review-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.review-card__actions .btn {
+  flex: 1 1 8rem;
+}
+
+.review-card__reveal {
+  justify-self: start;
+}
+
+.review-empty,
+.review-summary {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.review-empty p,
+.review-summary p {
+  margin: 0;
+}
+
+.review-empty__title,
+.review-summary__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+.review-summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+.review-save-error {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
 /* Emergency */
 .emergency-call {
   display: grid;
@@ -1005,6 +1104,16 @@ main {
 .emergency-draft {
   font-size: 0.85rem;
   font-style: italic;
+  color: var(--color-accent-strong);
+}
+
+.draft-notice {
+  margin: 0.75rem 0 1rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px dashed #e3c9a8;
+  border-radius: var(--radius-sm);
+  background: #fdf6ec;
+  font-size: 0.8rem;
   color: var(--color-accent-strong);
 }
 

@@ -2,8 +2,8 @@ import type { Progress } from './progress'
 
 const dayInMs = 24 * 60 * 60 * 1000
 
-/** Days until an item is shown again, per Leitner box. */
-export const boxIntervalsInDays = [0, 1, 3, 7, 14]
+/** Days until an item is shown again, per Leitner box (owner decision: 1/2/4/8/16). */
+export const boxIntervalsInDays = [1, 2, 4, 8, 16]
 
 export const maxBox = boxIntervalsInDays.length - 1
 

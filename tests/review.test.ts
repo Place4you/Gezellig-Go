@@ -49,12 +49,12 @@ describe('Leitner review', () => {
       progress,
       'b',
       false,
-      new Date(now.getTime() - 60 * 60 * 1000),
+      new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000),
     )
 
     expect(dueItems(progress, now)).toEqual(['b'])
 
-    const later = new Date(now.getTime() + 24 * 60 * 60 * 1000 + 1)
+    const later = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000 + 1)
     expect(dueItems(progress, later)).toEqual(['b', 'a'])
   })
 

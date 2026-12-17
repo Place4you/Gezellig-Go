@@ -28,7 +28,11 @@ export default function ListenDrill({
         </p>
       )}
       {!showText && answer === null && (
-        <button type="button" onClick={() => setShowText(true)}>
+        <button
+          type="button"
+          className="btn btn--outline"
+          onClick={() => setShowText(true)}
+        >
           Show text
         </button>
       )}

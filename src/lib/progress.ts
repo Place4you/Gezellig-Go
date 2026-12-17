@@ -30,15 +30,27 @@ export function defaultProgress(): Progress {
   }
 }
 
+/** localStorage can be missing or throw (privacy mode, blocked cookies, iframe). */
+function safeStorage(): Storage | undefined {
+  try {
+    return window.localStorage
+  } catch {
+    return undefined
+  }
+}
+
 /**
  * Reads the single versioned key. Missing, corrupt, old-version or blocked
  * storage all fall back to a fresh progress; corrupt data is kept under a
  * backup key so nothing is silently destroyed.
  */
-export function loadProgress(storage: Storage = window.localStorage): Progress {
+export function loadProgress(storage?: Storage): Progress {
+  const store = storage ?? safeStorage()
+  if (!store) return defaultProgress()
+
   let raw: string | null
   try {
-    raw = storage.getItem(progressStorageKey)
+    raw = store.getItem(progressStorageKey)
   } catch {
     return defaultProgress()
   }
@@ -49,20 +61,19 @@ export function loadProgress(storage: Storage = window.localStorage): Progress {
   if (parsed.success) return parsed.data
 
   try {
-    storage.setItem(progressBackupKey, raw)
-    storage.removeItem(progressStorageKey)
+    store.setItem(progressBackupKey, raw)
+    store.removeItem(progressStorageKey)
   } catch {
     // Storage is blocked; the fresh progress still works in memory.
   }
   return defaultProgress()
 }
 
-export function saveProgress(
-  progress: Progress,
-  storage: Storage = window.localStorage,
-): boolean {
+export function saveProgress(progress: Progress, storage?: Storage): boolean {
+  const store = storage ?? safeStorage()
+  if (!store) return false
   try {
-    storage.setItem(progressStorageKey, JSON.stringify(progress))
+    store.setItem(progressStorageKey, JSON.stringify(progress))
     return true
   } catch {
     return false

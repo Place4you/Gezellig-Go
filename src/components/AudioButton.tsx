@@ -8,6 +8,31 @@ type AudioButtonProps = {
   slow?: boolean
 }
 
+function dutchVoice(voices: SpeechSynthesisVoice[]) {
+  return (
+    voices.find((voice) => voice.lang.toLowerCase() === 'nl-nl') ??
+    voices.find((voice) => voice.lang.toLowerCase().startsWith('nl'))
+  )
+}
+
+/** iOS can return no voices until the `voiceschanged` event fires. */
+function waitForVoices(synthesis: SpeechSynthesis): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof synthesis.addEventListener !== 'function') {
+      resolve()
+      return
+    }
+    let timer = 0
+    const done = () => {
+      window.clearTimeout(timer)
+      synthesis.removeEventListener?.('voiceschanged', done)
+      resolve()
+    }
+    timer = window.setTimeout(done, 1000)
+    synthesis.addEventListener('voiceschanged', done)
+  })
+}
+
 export default function AudioButton({
   src,
   label,
@@ -17,7 +42,7 @@ export default function AudioButton({
   const audioRef = useRef<HTMLAudioElement>(null)
   const [message, setMessage] = useState<string | null>(null)
 
-  function speakFallback() {
+  async function speakFallback() {
     if (
       typeof SpeechSynthesisUtterance === 'undefined' ||
       !window.speechSynthesis
@@ -26,35 +51,47 @@ export default function AudioButton({
       return
     }
 
-    const dutchVoice = window.speechSynthesis
-      .getVoices()
-      .find((voice) => voice.lang.toLowerCase().startsWith('nl'))
+    const synthesis = window.speechSynthesis
+    let voices = synthesis.getVoices()
+    if (voices.length === 0) {
+      await waitForVoices(synthesis)
+      voices = synthesis.getVoices()
+    }
 
-    if (!dutchVoice) {
+    const voice = dutchVoice(voices)
+    if (!voice) {
       setMessage('No Dutch voice is installed on this device.')
       return
     }
 
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = 'nl-NL'
-    utterance.voice = dutchVoice
+    utterance.voice = voice
     utterance.rate = slow ? 0.7 : 1
-    window.speechSynthesis.speak(utterance)
+    try {
+      synthesis.speak(utterance)
+    } catch {
+      setMessage('Audio could not be played on this device.')
+    }
   }
 
   function play() {
     setMessage(null)
     const audio = audioRef.current
     if (!audio) {
-      speakFallback()
+      void speakFallback()
       return
     }
     try {
       audio.currentTime = 0
       const result = audio.play()
-      if (result) void result.catch(speakFallback)
+      if (result) {
+        void result.catch(() => {
+          void speakFallback()
+        })
+      }
     } catch {
-      speakFallback()
+      void speakFallback()
     }
   }
 

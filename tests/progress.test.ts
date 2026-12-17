@@ -83,6 +83,22 @@ describe('progress storage', () => {
     expect(saveProgress(defaultProgress(), blocked)).toBe(false)
   })
 
+  it('survives a throwing localStorage getter', () => {
+    const original = Object.getOwnPropertyDescriptor(window, 'localStorage')
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('blocked', 'SecurityError')
+      },
+    })
+    try {
+      expect(loadProgress()).toEqual(defaultProgress())
+      expect(saveProgress(defaultProgress())).toBe(false)
+    } finally {
+      if (original) Object.defineProperty(window, 'localStorage', original)
+    }
+  })
+
   it('exports and imports progress', () => {
     const progress = recordMistake(completeLesson(defaultProgress(), 'm3-l1'), 'm3-waar-1')
     const imported = importProgress(exportProgress(progress))

@@ -33,7 +33,7 @@ spaced review; say it aloud; no punishment for mistakes.
 ## Rules
 - Review: Leitner boxes at 1, 2, 4, 8, 16 days. Correct moves up a box; wrong returns to box 1.
 - Any missed item (drill or boss) joins the mistake deck.
-- Stamp: at least 80% in the boss fight and every "critical" item correct.
+- Stamp: pass the boss fight (finish all nodes with fewer than 2 mistakes).
 - Teach formal "u" and informal "je" explicitly. Explain both uses of "alstublieft".
 - Sounds: g, ui, eu, ij/ei, oe.
 - Transport: contactless OVpay and OV-pas. The OV-chipkaart ends by the end of 2027.

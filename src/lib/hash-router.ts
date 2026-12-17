@@ -6,8 +6,9 @@ export type Route = {
 }
 
 /**
- * Parses a location hash into a route. Hash routing works on GitHub Pages
- * without server rewrites, so deep links keep working after a reload.
+ * Parses a location hash into a route. Hash routing works on any static
+ * host (Netlify, GitHub Pages) without server rewrites, so deep links keep
+ * working after a reload.
  */
 export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#/, '').split('?')[0]

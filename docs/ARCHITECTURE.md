@@ -31,3 +31,5 @@ Production builds must FAIL if a lesson uses a draft item. Dev builds show a "dr
 ## Saved progress
 localStorage, one versioned key: completed lessons, box and due date per item, mistakes, stamps.
 Handle missing, corrupt or blocked storage. Offer export, import and reset.
+Spaced review uses Leitner boxes with 1, 2, 4, 8 and 16 day intervals; the review page is
+self-assessed (Again / Got it) and never marks a phrase as learned just because it was opened.
