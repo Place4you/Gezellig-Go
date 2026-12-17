@@ -42,11 +42,6 @@ export default function EmergencyPage() {
           <span>Call 112</span>
         </a>
       </section>
-      {import.meta.env.DEV && critical.some((item) => item.status === 'draft') && (
-        <p className="emergency-draft">
-          These phrases are drafts and still need native review.
-        </p>
-      )}
       <DraftNotice />
       <ul className="emergency-list" aria-label="Must-know phrases">
         {critical.map((item) => (

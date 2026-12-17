@@ -3,6 +3,7 @@ import { defaultProgress } from '../src/lib/progress'
 import {
   boxIntervalsInDays,
   dueItems,
+  enrollItems,
   maxBox,
   reviewQueue,
   scheduleItem,
@@ -65,5 +66,31 @@ describe('Leitner review', () => {
     progress = scheduleItem(progress, 'b', false, now)
 
     expect(reviewQueue(progress, now)).toEqual(['b', 'a'])
+  })
+})
+
+describe('Review enrollment', () => {
+  it('enrolls new items in box 0 due after one day', () => {
+    const progress = enrollItems(defaultProgress(), ['a', 'b'], now)
+    for (const id of ['a', 'b']) {
+      expect(progress.items[id].box).toBe(0)
+      expect(progress.items[id].mistakes).toBe(0)
+      expect(new Date(progress.items[id].due).getTime()).toBe(
+        now.getTime() + boxIntervalsInDays[0] * 24 * 60 * 60 * 1000,
+      )
+    }
+  })
+
+  it('keeps existing schedules and is idempotent', () => {
+    const existing = {
+      ...defaultProgress(),
+      items: {
+        a: { box: 3, due: '2030-01-01T00:00:00.000Z', mistakes: 4 },
+      },
+    }
+    const enrolled = enrollItems(existing, ['a', 'b'], now)
+    expect(enrolled.items['a']).toEqual(existing.items['a'])
+    expect(enrolled.items['b'].box).toBe(0)
+    expect(enrollItems(enrolled, ['a', 'b'], now)).toBe(enrolled)
   })
 })

@@ -4,6 +4,7 @@ import PhraseCard from '../../components/PhraseCard'
 import { getItems, getLesson, lessons } from '../../lib/content'
 import { awardStamps } from '../../lib/passport'
 import { completeLesson, loadProgress, saveProgress } from '../../lib/progress'
+import { enrollItems } from '../../lib/review'
 import BossFight from './BossFight'
 import DrillCard from './DrillCard'
 
@@ -22,10 +23,19 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
 
   const items = getItems(lesson.itemIds)
   const currentLessonId = lesson.id
+  const currentItemIds = items.map((item) => item.id)
 
   function handleBossPassed() {
     setProgress((current) => {
-      const next = awardStamps(completeLesson(current, currentLessonId), lessons)
+      // One object, one save: completion + stamps + first review enrollment.
+      const next = awardStamps(
+        enrollItems(
+          completeLesson(current, currentLessonId),
+          currentItemIds,
+          new Date(),
+        ),
+        lessons,
+      )
       saveProgress(next)
       return next
     })

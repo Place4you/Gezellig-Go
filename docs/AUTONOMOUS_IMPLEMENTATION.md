@@ -1,7 +1,8 @@
 # Autonomous implementation control
 
 Mission: implement the QA audit findings for Gezellig Go.
-Status: **mission complete for all safely implementable tasks** (2026-12-17).
+Status: **mission complete for all safely implementable tasks** (2026-12-17), including the
+independent-review finding GG-REVIEW-001 (see the follow-up section below).
 Some items are owner-dependent and stay deferred (see below).
 
 Owner decisions locked in and preserved:
@@ -29,18 +30,26 @@ Owner decisions locked in and preserved:
 | GG-QA-013 | iOS voice loading | Waits for `voiceschanged` (1s max) before deciding no Dutch voice exists | IMPLEMENTED (device check manual) |
 | Content | Module 3 vs proposal | Analysis done; no phrases added (need native review + audio) | DEFERRED |
 
+### Independent review follow-up
+
+| ID | Finding | Result | Status |
+|---|---|---|---|
+| GG-REVIEW-001 | Passing a lesson never enrolls its phrases in Review | `enrollItems()` added and called on boss success | VERIFIED |
+
 ## Files changed
 
 Source:
 - `src/lib/progress.ts` - safe storage resolution (`safeStorage`), optional storage parameter.
-- `src/lib/review.ts` - intervals `[1, 2, 4, 8, 16]`.
+- `src/lib/review.ts` - intervals `[1, 2, 4, 8, 16]`; `enrollItems()` for first-time review records.
 - `src/features/review/ReviewPage.tsx` - complete review session (rewritten).
 - `src/components/AudioButton.tsx` - async fallback, nl-NL voice preference, delayed voices, speak error handling.
 - `src/components/DraftNotice.tsx` - new production draft notice.
 - `src/components/HomePage.tsx` - explicit card `aria-label`.
 - `src/features/lesson/ListenDrill.tsx` - "Show text" uses the button design.
-- `src/features/lesson/LessonPage.tsx` - renders the draft notice.
-- `src/features/emergency/EmergencyPage.tsx` - renders the draft notice.
+- `src/features/lesson/LessonPage.tsx` - renders the draft notice; on boss success saves completion,
+  stamps and review enrollment in one progress object and one `saveProgress` call.
+- `src/features/emergency/EmergencyPage.tsx` - renders the draft notice (the redundant dev-only notice
+  was removed).
 - `src/index.css` - focus outline, review styles, draft notice styles.
 
 Config/assets:
@@ -50,14 +59,17 @@ Config/assets:
 
 Tests (none weakened):
 - `tests/progress.test.ts` - added throwing-localStorage-getter test.
-- `tests/review.test.ts` - adapted the due-date test to the owner-approved intervals (same assertions).
+- `tests/review.test.ts` - adapted the due-date test to the owner-approved intervals (same assertions);
+  added 2 `enrollItems` tests (box 0 due in 1 day, existing records kept, idempotent).
 - `tests/review-page.test.tsx` - new, 8 tests (empty queue, reveal, Got it, Again, full session,
   unknown ids, save failure, refresh persistence).
+- `tests/review-enrollment.test.tsx` - new, 6 tests for GG-REVIEW-001 (success, fail, unfinished,
+  repeat completion, previously scheduled phrases, due phrases appear in Review).
 - `tests/passport-flow.test.tsx` - new, 4 tests (fail, incomplete, success + refresh, existing stamps kept).
 - `tests/draft-notice.test.tsx` - new, 2 tests.
 - `tests/audio-button.test.tsx` - added delayed-voices (iOS) test.
 - `tests/audit.spec.ts` - replaced the placeholder review test with 2 real review tests; added a production
-  draft-notice test.
+  draft-notice test and a passing-lesson review-enrollment test.
 
 Documentation:
 - `docs/AUTONOMOUS_IMPLEMENTATION.md` (this file), `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`,
@@ -70,11 +82,35 @@ existing tests' assertions.
 
 | Command | Result |
 |---|---|
-| `npm run check` | exit 0 - ESLint clean, tsc clean, content OK (25 items, 4 lessons), Vitest 20 files / 92 tests passed, build OK (13 precache entries, 363.89 KiB) |
+| `npm run check` | exit 0 - ESLint clean, tsc clean, content OK (25 items, 4 lessons), Vitest 21 files / 100 tests passed, build OK (13 precache entries, 364.00 KiB) |
 | `npm run test:e2e -- --output test-results/playwright-artifacts` | exit 0 - 2 passed |
-| `npx playwright test --config playwright.audit.config.ts --output test-results/playwright-artifacts` | exit 0 - 63 passed (was 58 passed / 3 failed before the fixes) |
+| `npx playwright test --config playwright.audit.config.ts --output test-results/playwright-artifacts` | exit 0 - 64 passed |
 
 Manifest verified in `dist/manifest.webmanifest`: start_url "/", scope "/", SVG + 192/512 PNG + maskable PNG icons.
+
+## GG-REVIEW-001 - lesson phrases were never enrolled in Review (fixed)
+
+Independent review evidence (all verified in source): `LessonPage.tsx` saved only
+`completeLesson()` + `awardStamps()` on boss success; `ReviewPage.tsx` builds its queue from
+`progress.items`; `scheduleItem()` only updates items already in that queue. A learner could finish
+every lesson and still see "Nothing due for review" forever.
+
+Fix:
+- New `enrollItems(progress, itemIds, now)` in `src/lib/review.ts`: adds a record only when the item has
+  none, starting at box 0 with `due = now + boxIntervalsInDays[0]` (1 day) and `mistakes: 0`. It returns
+  the same progress object when nothing changed.
+- `LessonPage.handleBossPassed()` now builds one object:
+  `awardStamps(enrollItems(completeLesson(current, id), lesson item ids, new Date()), lessons)` and saves
+  it once. Stamps, completion and enrollment are persisted together.
+- Existing records are skipped, so re-completing a lesson never resets a box, due date or mistake count.
+- Failed or unfinished fights never call `onPassed`, so nothing is enrolled.
+- No schema change: progress stays version 1 and intervals stay 1/2/4/8/16.
+
+Evidence: `tests/review.test.ts` (2 engine tests) and `tests/review-enrollment.test.tsx` (6 tests:
+success enrolls all 6 phrases of m3-l1 at box 0 due in ~1 day; failed fight enrolls none; unfinished
+fight enrolls none; repeat completion keeps a seeded box 3 / due 2030 / 5 mistakes record; a previously
+scheduled phrase is preserved; one day later all 6 appear in Review as "6 phrases due").
+The Playwright audit also verifies enrollment in the production build.
 
 ## Content check (Module 3 vs proposal)
 
@@ -113,8 +149,13 @@ add "Is er studentenkorting?" to the checkout lesson after native review, with a
 - 2026-12-17 - Phase 7: generated PNG icons, updated the manifest and documentation.
 - 2026-12-17 - Final regression: `npm run check` green (92 tests), e2e 2 passed, audit suite 63 passed.
   Final code review done; mission complete for implementable items.
+- 2026-12-17 - Independent review follow-up: GG-REVIEW-001 confirmed and fixed (`enrollItems` on boss
+  success, idempotent, one save). Removed the redundant dev-only emergency notice and the outdated
+  SVG-only icon question in PROGRESS. Regenerated `test-results/QA_AUDIT_REPORT.md`.
+  Final: `npm run check` 21 files / 100 tests, e2e 2 passed, audit suite 64 passed.
 
 ## Current phase and next action
 
 All phases complete. Next action for the owner: review the changes, then push when ready (the mission
 forbids pushing), followed by a real phone check and native review of the Dutch content.
+No commit was made for this follow-up; the changes are uncommitted on purpose.

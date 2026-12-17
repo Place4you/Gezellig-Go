@@ -1,6 +1,6 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 4
-Last done: QA fixes (Review system, intervals, accessibility, storage)
+Last done: QA fixes + review enrollment (GG-REVIEW-001)
 Next: T44 public deploy check on a phone; GATE 2/3
 Blocked: T14 audio, T13 native review
 
@@ -16,7 +16,6 @@ Blocked: T14 audio, T13 native review
 ## Open questions
 - Which licence? (T04)
 - Module 3 Dutch wording and pronunciation tips need native review (T13).
-- PWA icons are SVG only; an install prompt may want 192/512 PNG icons.
 
 ## Log
 Format: date | task | what changed | verified how | not verified
@@ -46,3 +45,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T40 | Offline behavior verified by the e2e test: with the browser offline after one load, home, lesson and emergency sheet still open from the service worker cache | `npm run test:e2e`: offline test passed | real phone airplane mode still belongs to GATE 2/3
 2026-12-17 | T44 (part) | Switched Vite base from `/Gezellig-Go/` to `/` for Netlify; added `netlify.toml` (build `npm run build`, publish `dist`, Node 22); Playwright URLs moved to the root; ARCHITECTURE, DECISIONS and PLAN updated | `npm run check` passed (76 tests, build precaches 9 entries); preview at http://localhost:4173/ rendered the home page with no console or page errors; `npm run test:e2e`: 2 passed | the public Netlify site still needs a redeploy (push) and a phone check
 2026-12-17 | QA | Review system built (self-assessed Again/Got it on the existing Leitner engine); intervals now 1/2/4/8/16 days; blocked-storage crash fixed; focus ring, Show text target and lesson-card names fixed; production draft notice; iOS voiceschanged handling; PNG PWA icons | npm run check passed (20 files, 92 tests; build precaches 13 entries); npm run test:e2e 2 passed; audit suite 63 passed | real phone, iOS and recorded audio still need the owner
+2026-12-17 | QA | GG-REVIEW-001 fixed: passing a boss fight now enrolls all lesson phrases in Review (box 0, due in 1 day, idempotent, existing schedules and schema v1 preserved); removed the redundant dev-only emergency notice | npm run check passed (21 files, 100 tests); npm run test:e2e 2 passed; audit suite 64 passed | real phone still needs the owner

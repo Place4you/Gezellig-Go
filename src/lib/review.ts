@@ -46,6 +46,32 @@ export function dueItems(progress: Progress, now: Date): string[] {
     .map(([id]) => id)
 }
 
+/**
+ * Adds phrases to the review schedule for the first time. Existing records
+ * are never touched, so repeating a lesson keeps its box, due date and
+ * mistake count. New items start in box 0 and are due after one day.
+ */
+export function enrollItems(
+  progress: Progress,
+  itemIds: string[],
+  now: Date,
+): Progress {
+  const items = { ...progress.items }
+  let changed = false
+  for (const itemId of itemIds) {
+    if (items[itemId]) continue
+    items[itemId] = {
+      box: 0,
+      due: new Date(
+        now.getTime() + boxIntervalsInDays[0] * dayInMs,
+      ).toISOString(),
+      mistakes: 0,
+    }
+    changed = true
+  }
+  return changed ? { ...progress, items } : progress
+}
+
 /** The mistake deck first, then due items, without duplicates. */
 export function reviewQueue(progress: Progress, now: Date): string[] {
   return [...new Set([...progress.mistakes, ...dueItems(progress, now)])]
