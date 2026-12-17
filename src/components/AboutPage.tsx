@@ -12,15 +12,17 @@ export default function AboutPage() {
 
       <h3>Credits</h3>
       <p>
-        Built with React, Vite and TypeScript. Audio is generated locally with
-        Piper. Dutch content is a draft until a native speaker reviews it.
+        Built with React, Vite and TypeScript. Dutch audio is generated with
+        the free edge-tts tool using the Microsoft Edge TTS voice
+        nl-NL-ColetteNeural. Dutch content is a draft until a native speaker
+        reviews it.
       </p>
 
       <h3>Licences</h3>
       <p>
         The app licence has not been chosen yet. Third-party packages keep
-        their own licences, and the audio voice licence will be listed here
-        once it is chosen.
+        their own licences. The synthetic audio voice comes from Microsoft Edge
+        TTS, and its redistribution terms are still being reviewed.
       </p>
 
       <h3>Disclaimer</h3>

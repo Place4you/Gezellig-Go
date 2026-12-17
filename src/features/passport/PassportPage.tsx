@@ -20,6 +20,11 @@ export default function PassportPage() {
         {progress.completedLessons.length} of {lessons.length} lessons
         completed.
       </p>
+      {progress.completedLessons.length === 0 && (
+        <p className="empty-hint">
+          Your first stamp is waiting. Finish a mission and it lands here.
+        </p>
+      )}
       <ul className="stamp-grid" aria-label="Stamps">
         {lessons.map((lesson) => {
           const isEarned = earned.has(lessonStampId(lesson.id))

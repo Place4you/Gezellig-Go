@@ -269,23 +269,9 @@ test.describe('Phase 4 - audio and speech', () => {
     expect(sources).toEqual([`/${firstItem.audio}`, `/${firstItem.audioSlow}`])
   })
 
-  test('a missing audio file ends in a clear message, not silence', async ({
+  test('recorded audio is served from the base path and starts playing', async ({
     page,
   }) => {
-    const audioResponses: {
-      url: string
-      status: number
-      contentType: string
-    }[] = []
-    page.on('response', (response) => {
-      if (response.url().includes('/audio/')) {
-        audioResponses.push({
-          url: new URL(response.url()).pathname,
-          status: response.status(),
-          contentType: response.headers()['content-type'] ?? '',
-        })
-      }
-    })
     if (!firstItem) throw new Error('audit data: first item missing')
 
     await page.goto(`/#/lesson/${firstLesson.id}`)
@@ -293,19 +279,24 @@ test.describe('Phase 4 - audio and speech', () => {
       .getByRole('list', { name: 'Phrases' })
       .getByRole('listitem')
       .first()
-    await card.getByRole('button', { name: `Play: ${firstItem.nl}` }).click()
 
-    // Headless Chromium has no Dutch voice, so the fallback must explain itself.
-    await expect(
-      card.getByRole('status'),
-    ).toHaveText(/No Dutch voice is installed|Audio is not available/)
-    // Evidence that the mp3 files do not exist yet (owner task T14): the dev
-    // preview answers them with the SPA fallback (HTML), never audio.
-    expect(audioResponses.length).toBeGreaterThan(0)
-    for (const response of audioResponses) {
-      expect(response.url).toMatch(/^\/audio\//)
-      expect(response.contentType).not.toContain('audio/')
-    }
+    const responsePromise = page.waitForResponse((response) =>
+      response.url().includes(firstItem.audio),
+    )
+    await card.getByRole('button', { name: `Play: ${firstItem.nl}` }).click()
+    const response = await responsePromise
+
+    expect(new URL(response.url()).pathname).toBe(`/${firstItem.audio}`)
+    // Media is usually served as 206 Partial Content.
+    expect(response.status()).toBeLessThan(300)
+    expect(response.headers()['content-type']).toContain('audio/mpeg')
+    // The real mp3 plays, so no fallback message is shown.
+    await expect(card.getByRole('status')).toHaveCount(0)
+    const playing = await card
+      .locator('audio')
+      .first()
+      .evaluate((element) => !(element as HTMLAudioElement).paused)
+    expect(playing).toBe(true)
   })
 
   test('SIMULATED: speech fallback speaks the phrase at normal and slow rates', async ({
@@ -1473,8 +1464,9 @@ test.describe('Phase 9 - responsive and accessibility', () => {
     const homeSamples = await contrastSamples(page, [
       'main p',
       '.bottom-nav a[aria-current="page"]',
-      '.module-card__eyebrow',
-      '.module-card__summary',
+      '.hero__eyebrow',
+      '.hero__progress-text',
+      '.how-step__hint',
     ])
     const all = [...lessonSamples, ...homeSamples]
     writeFileSync(`${logs}/contrast.json`, JSON.stringify(all, null, 2))

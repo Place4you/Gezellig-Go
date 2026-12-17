@@ -10,3 +10,5 @@ Format: date | decision | reason | alternatives
 2026-12-17 | Spaced repetition intervals: 1, 2, 4, 8, 16 days | Owner decision; matches the proposal | 0/1/3/7/14
 2026-12-17 | Passport stamp on a successful boss fight only | Owner decision; simple and predictable | 80% score + every critical item
 2026-12-17 | Review is self-assessed (Again / Got it) with the existing Leitner engine | Complete review UI without a second engine | drill-based review, no review
+2026-12-17 | Dutch audio voice: Microsoft Edge TTS nl-NL-ColetteNeural, generated with edge-tts 7.4.2 (Python client), normal and -25% slow | Free, no paid API, good Dutch voices; owner must still confirm redistribution terms | Piper with a local voice model
+2026-12-17 | Lesson completion enrolls all its phrases in Review (box 0, due in 1 day) | Without enrollment finished lessons never reach the review queue | enroll on first drill answer

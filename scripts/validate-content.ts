@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   validateContent,
@@ -32,6 +32,16 @@ for (const path of listJsonFiles(contentDir)) {
 
 const result = validateContent(files, { requireReviewed })
 errors.push(...result.errors)
+
+// Every referenced audio file must exist (normal and slow).
+for (const item of result.items.values()) {
+  for (const field of ['audio', 'audioSlow'] as const) {
+    const path = join('public', item[field])
+    if (!existsSync(path)) {
+      errors.push(`${item.id}: missing ${field} file ${path}`)
+    }
+  }
+}
 
 if (errors.length > 0) {
   console.error(`Content validation failed with ${errors.length} error(s):`)

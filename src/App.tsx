@@ -21,9 +21,12 @@ const navItems = [
 
 function NotFoundPage() {
   return (
-    <section>
+    <section className="friendly-state">
       <h2>Page not found</h2>
-      <p>Use the menu below to get back.</p>
+      <p>That page does not exist. Nothing is lost - pick a place to go.</p>
+      <a className="btn btn--outline" href="#/">
+        Back home
+      </a>
     </section>
   )
 }

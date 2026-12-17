@@ -73,8 +73,8 @@ export default function ReviewPage() {
         <div className="review-empty">
           <p className="review-empty__title">Nothing due for review.</p>
           <p>
-            Finish a lesson and its phrases will come back here on a spaced
-            schedule.
+            That is a good thing. New phrases arrive here about a day after
+            you finish a lesson.
           </p>
           <a className="btn btn--outline" href="#/">
             Browse lessons
@@ -88,6 +88,7 @@ export default function ReviewPage() {
           <p>
             {session.gotIt} got it · {session.again} again
           </p>
+          <p>That is the whole queue. New reviews appear as they become due.</p>
           {session.saveFailed && (
             <p className="review-save-error" role="status">
               Could not save your progress on this device.

@@ -64,6 +64,10 @@ export default function EmergencyPage() {
           </li>
         ))}
       </ul>
+      <p className="emergency-footnote">
+        Tip: add this app to your home screen - the emergency sheet works
+        offline.
+      </p>
     </section>
   )
 }
