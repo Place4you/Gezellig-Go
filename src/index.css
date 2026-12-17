@@ -121,6 +121,12 @@ a {
   color: var(--color-heading);
 }
 
+.app-header__logo {
+  display: block;
+  height: 2.5rem;
+  width: auto;
+}
+
 main {
   flex: 1;
   width: 100%;
@@ -980,6 +986,45 @@ main {
 .record-button audio {
   max-width: 100%;
   height: 2.25rem;
+}
+
+.speech-check {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #cfe0d1;
+  border-radius: var(--radius-sm);
+  background: var(--color-sage-soft);
+}
+
+.speech-check__score {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-sage-strong);
+}
+
+.speech-check__score strong {
+  font-size: 1.1rem;
+}
+
+.speech-check__heard {
+  font-size: 0.82rem;
+  color: var(--color-text);
+}
+
+.speech-check__tip {
+  font-size: 0.82rem;
+  color: var(--color-muted);
+}
+
+.speech-check__note {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--color-muted);
 }
 
 /* Practice and drills */

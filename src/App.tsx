@@ -57,7 +57,15 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Gezellig Go</h1>
+        <h1>
+          <img
+            className="app-header__logo"
+            src={`${import.meta.env.BASE_URL}logo.png`}
+            alt="Gezellig Go"
+            width={320}
+            height={118}
+          />
+        </h1>
       </header>
       <main>
         <CurrentPage segments={route.segments} />

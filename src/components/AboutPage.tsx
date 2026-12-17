@@ -7,7 +7,8 @@ export default function AboutPage() {
       <p>
         No accounts, no tracking, no ads and no backend. Your progress is
         stored only in this browser, and voice recordings never leave your
-        device.
+        device. The optional speech check uses your browser's Dutch speech
+        recognition.
       </p>
 
       <h3>Credits</h3>
