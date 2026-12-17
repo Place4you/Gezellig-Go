@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -80,8 +81,11 @@ function stubRecognition() {
   return recognitions
 }
 
-function finalResult(transcript: string): SpeechRecognitionEventLike {
-  const result = Object.assign([{ transcript }], { isFinal: true })
+function resultEvent(
+  transcript: string,
+  isFinal = true,
+): SpeechRecognitionEventLike {
+  const result = Object.assign([{ transcript }], { isFinal })
   return {
     results: Object.assign([result], { length: 1 }),
   } as unknown as SpeechRecognitionEventLike
@@ -141,7 +145,7 @@ describe('RecordButton', () => {
     expect(stopTrack).toHaveBeenCalled()
   })
 
-  it('scores a recorded attempt with the Dutch speech check', async () => {
+  it('scores a final result that arrives after Stop', async () => {
     const instances = stubRecognition()
     stubRecordingSuccess()
 
@@ -152,14 +156,82 @@ describe('RecordButton', () => {
     expect(instances[0].continuous).toBe(true)
     expect(instances[0].start).toHaveBeenCalled()
 
-    instances[0].onresult?.(finalResult('Hallo'))
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
+    // The browser delivers the final result only after stop().
+    act(() => {
+      instances[0].onresult?.(resultEvent('Hallo'))
+      instances[0].onend?.()
+    })
 
     expect(await screen.findByText('10/10')).toBeInTheDocument()
     expect(screen.getByText(/Heard:/)).toHaveTextContent('Hallo')
     expect(screen.getByText(/Great job/)).toBeInTheDocument()
     expect(instances[0].stop).toHaveBeenCalled()
   })
+
+  it('uses the interim transcript when no final result arrives', async () => {
+    const instances = stubRecognition()
+    stubRecordingSuccess()
+
+    render(<RecordButton text="Hallo" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }))
+    await waitFor(() => expect(instances).toHaveLength(1))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
+    act(() => {
+      instances[0].onresult?.(resultEvent('Hallo', false))
+      instances[0].onend?.()
+    })
+
+    expect(await screen.findByText('10/10')).toBeInTheDocument()
+  })
+
+  it('reports an empty result as no Dutch speech', async () => {
+    const instances = stubRecognition()
+    stubRecordingSuccess()
+
+    render(<RecordButton text="Hallo" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }))
+    await waitFor(() => expect(instances).toHaveLength(1))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
+    act(() => {
+      instances[0].onresult?.(resultEvent(''))
+      instances[0].onend?.()
+    })
+
+    expect(
+      await screen.findByText(/No Dutch speech was heard/),
+    ).toBeInTheDocument()
+  })
+
+  it.each([
+    ['no-speech', /No Dutch speech was heard/],
+    ['network', /could not connect/],
+    ['audio-capture', /No microphone was found/],
+    ['not-allowed', /needs microphone permission/],
+    ['nomatch', /could not match your words/],
+  ])(
+    'explains the %s recognition error without blocking playback',
+    async (error, message) => {
+      const instances = stubRecognition()
+      stubRecordingSuccess()
+
+      render(<RecordButton text="Hallo" />)
+      fireEvent.click(screen.getByRole('button', { name: 'Record' }))
+      await waitFor(() => expect(instances).toHaveLength(1))
+      act(() => {
+        instances[0].onerror?.({ error })
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
+      act(() => {
+        instances[0].onend?.()
+      })
+
+      expect(
+        await screen.findByLabelText('Your recording of Hallo'),
+      ).toBeInTheDocument()
+      expect(await screen.findByText(message)).toBeInTheDocument()
+    },
+  )
 
   it('replaces the take and the score when re-recording', async () => {
     const instances = stubRecognition()
@@ -168,8 +240,11 @@ describe('RecordButton', () => {
     render(<RecordButton text="Hallo" />)
     fireEvent.click(screen.getByRole('button', { name: 'Record' }))
     await waitFor(() => expect(instances).toHaveLength(1))
-    instances[0].onresult?.(finalResult('Hallo'))
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
+    act(() => {
+      instances[0].onresult?.(resultEvent('Hallo'))
+      instances[0].onend?.()
+    })
     expect(await screen.findByText('10/10')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Re-record' }))
@@ -180,8 +255,11 @@ describe('RecordButton', () => {
     ).not.toBeInTheDocument()
     await waitFor(() => expect(instances).toHaveLength(2))
 
-    instances[1].onresult?.(finalResult('Hallo'))
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
+    act(() => {
+      instances[1].onresult?.(resultEvent('Hallo'))
+      instances[1].onend?.()
+    })
     expect(await screen.findByText('10/10')).toBeInTheDocument()
   })
 
@@ -197,24 +275,6 @@ describe('RecordButton', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByText(/Speech check is not available/),
-    ).toBeInTheDocument()
-  })
-
-  it('explains a denied speech check without blocking playback', async () => {
-    const instances = stubRecognition()
-    stubRecordingSuccess()
-
-    render(<RecordButton text="Hallo" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Record' }))
-    await waitFor(() => expect(instances).toHaveLength(1))
-    instances[0].onerror?.({ error: 'not-allowed' })
-    fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
-
-    expect(
-      await screen.findByLabelText('Your recording of Hallo'),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText(/Speech check needs microphone permission/),
     ).toBeInTheDocument()
   })
 })

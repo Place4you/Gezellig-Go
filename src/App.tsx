@@ -60,7 +60,7 @@ export default function App() {
         <h1>
           <img
             className="app-header__logo"
-            src={`${import.meta.env.BASE_URL}logo.png`}
+            src={`${import.meta.env.BASE_URL}logo-hd.png`}
             alt="Gezellig Go"
             width={320}
             height={118}

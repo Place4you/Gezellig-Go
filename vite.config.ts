@@ -58,6 +58,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,json,mp3,png}'],
+      // The 512px source favicon is kept for the owner but not worth precaching.
+      globIgnores: ['favicon.png'],
         cleanupOutdatedCaches: true,
       },
     }),

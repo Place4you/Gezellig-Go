@@ -19,8 +19,11 @@ export default function RecordButton({ text }: { text: string }) {
   const urlRef = useRef<string | null>(null)
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
   const transcriptRef = useRef('')
+  const interimRef = useRef('')
   const speechErrorRef = useRef<string | null>(null)
   const recognitionStartedRef = useRef(false)
+  const pendingFinalizeRef = useRef(false)
+  const finalizedRef = useRef(false)
 
   useEffect(() => {
     return () => {
@@ -34,17 +37,6 @@ export default function RecordButton({ text }: { text: string }) {
     }
   }, [])
 
-  function stopRecognition() {
-    const recognition = recognitionRef.current
-    recognitionRef.current = null
-    if (!recognition) return
-    try {
-      recognition.stop()
-    } catch {
-      // Recognition is best effort; the recording is unaffected.
-    }
-  }
-
   function startRecognition() {
     const Recognition = getSpeechRecognition()
     if (!Recognition) return
@@ -55,18 +47,28 @@ export default function RecordButton({ text }: { text: string }) {
       recognition.interimResults = true
       recognition.maxAlternatives = 1
       recognition.onresult = (event) => {
-        let result = ''
+        // event.results holds every result so far; split final from interim.
+        let finalText = ''
+        let interimText = ''
         for (let index = 0; index < event.results.length; index++) {
           const entry = event.results[index]
-          if (entry.isFinal) result += ` ${entry[0].transcript}`
+          const text = entry[0].transcript
+          if (entry.isFinal) finalText += ` ${text}`
+          else interimText += ` ${text}`
         }
-        if (result.trim()) transcriptRef.current = result.trim()
+        if (finalText.trim()) transcriptRef.current = finalText.trim()
+        interimRef.current = interimText.trim()
       }
       recognition.onerror = (event) => {
         speechErrorRef.current = event.error
       }
       recognition.onend = () => {
         recognitionRef.current = null
+        // The final result often arrives only after stop(): finish now.
+        if (pendingFinalizeRef.current) {
+          pendingFinalizeRef.current = false
+          finalizeSpeechCheck()
+        }
       }
       recognition.start()
       recognitionRef.current = recognition
@@ -77,7 +79,11 @@ export default function RecordButton({ text }: { text: string }) {
   }
 
   function finalizeSpeechCheck() {
-    const transcript = transcriptRef.current.trim()
+    if (finalizedRef.current) return
+    finalizedRef.current = true
+
+    // Prefer the final transcript, fall back to the last interim one.
+    const transcript = (transcriptRef.current || interimRef.current).trim()
     if (transcript) {
       setSpeech(scoreSpeech(text, transcript))
       setSpeechNote(null)
@@ -90,9 +96,27 @@ export default function RecordButton({ text }: { text: string }) {
       setSpeechNote(
         'Speech check needs microphone permission. Your recording still works.',
       )
-    } else if (error) {
+    } else if (error === 'no-speech') {
       setSpeechNote(
-        'Speech check is unavailable right now. Your recording still works.',
+        'No Dutch speech was heard. Try again a little closer to the microphone.',
+      )
+    } else if (error === 'audio-capture') {
+      setSpeechNote(
+        'No microphone was found for the speech check. Your recording still works.',
+      )
+    } else if (error === 'network') {
+      setSpeechNote(
+        'The speech check could not connect. Your recording still works.',
+      )
+    } else if (error === 'aborted') {
+      setSpeechNote('Speech check was cancelled. Your recording still works.')
+    } else if (error === 'language-not-supported') {
+      setSpeechNote(
+        'Dutch speech recognition is not supported here. Your recording still works.',
+      )
+    } else if (error === 'nomatch') {
+      setSpeechNote(
+        'I could not match your words. Try again a little slower.',
       )
     } else if (recognitionStartedRef.current) {
       setSpeechNote(
@@ -103,6 +127,21 @@ export default function RecordButton({ text }: { text: string }) {
         'Speech check is not available in this browser. Listen to your recording instead.',
       )
     }
+  }
+
+  function finalizeWhenRecognitionEnds() {
+    if (!recognitionStartedRef.current || !recognitionRef.current) {
+      finalizeSpeechCheck()
+      return
+    }
+    // Wait for the trailing onresult/onend, but never hang the UI.
+    pendingFinalizeRef.current = true
+    window.setTimeout(() => {
+      if (pendingFinalizeRef.current) {
+        pendingFinalizeRef.current = false
+        finalizeSpeechCheck()
+      }
+    }, 1500)
   }
 
   async function startRecording() {
@@ -124,8 +163,11 @@ export default function RecordButton({ text }: { text: string }) {
       setSpeech(null)
       setSpeechNote(null)
       transcriptRef.current = ''
+      interimRef.current = ''
       speechErrorRef.current = null
       recognitionStartedRef.current = false
+      pendingFinalizeRef.current = false
+      finalizedRef.current = false
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       streamRef.current = stream
@@ -145,7 +187,8 @@ export default function RecordButton({ text }: { text: string }) {
         setState('recorded')
         stream.getTracks().forEach((track) => track.stop())
         streamRef.current = null
-        finalizeSpeechCheck()
+        // Give recognition a moment to deliver its final result.
+        finalizeWhenRecognitionEnds()
       }
 
       recorder.start()
@@ -158,9 +201,16 @@ export default function RecordButton({ text }: { text: string }) {
   }
 
   function stopRecording() {
-    stopRecognition()
     recorderRef.current?.stop()
     recorderRef.current = null
+    const recognition = recognitionRef.current
+    if (recognition) {
+      try {
+        recognition.stop()
+      } catch {
+        // Recognition is best effort; the recording is unaffected.
+      }
+    }
   }
 
   return (
