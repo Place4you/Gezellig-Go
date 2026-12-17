@@ -4,8 +4,9 @@
 - Vite, React, TypeScript (strict), plain CSS with variables
 - Zod to validate content JSON; Vitest and Testing Library; Playwright for one end-to-end flow
 - vite-plugin-pwa for offline use
-- Hosting: GitHub Pages from Place4you/Gezellig-Go. Vite `base` is `/Gezellig-Go/` (case matters);
-  use hash routing, and build audio and PWA paths from the base.
+- Hosting: Netlify (https://gezelliggo.netlify.app) from the repo, built with `npm run build` and
+  published from `dist` (see `netlify.toml`). Vite `base` is `/` because Netlify serves the site
+  from the domain root; use hash routing, and build audio and PWA paths from the base.
 
 ## Audio
 - Pre-generate files once on the developer's machine with Piper (piper1-gpl, GPL-3.0 tool).

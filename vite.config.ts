@@ -3,8 +3,8 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
-  // GitHub Pages project site: https://place4you.github.io/Gezellig-Go/
-  base: '/Gezellig-Go/',
+  // Netlify serves the site from the domain root: https://gezelliggo.netlify.app/
+  base: '/',
   plugins: [
     react(),
     VitePWA({

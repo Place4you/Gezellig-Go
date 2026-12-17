@@ -39,7 +39,7 @@ Mark [x] only when all criteria pass. Do tasks in order. A GATE needs human appr
 - [x] T41 Accessibility: keyboard, contrast, labels, text for all audio after answering.
 - [x] T42 End-to-end test of one lesson.
 - [x] T43 About page: privacy, credits, licences, "not medical or legal advice".
-- [ ] T44 Deploy. Done: public link works on a phone.
+- [ ] T44 Deploy to Netlify (https://gezelliggo.netlify.app). Done: public link works on a phone.
 - [ ] GATE 4 [HUMAN]: test with 5-10 newcomers, record results, decide go / change / stop.
 
 ## Phase 5: Expansion (only after Gate 4)

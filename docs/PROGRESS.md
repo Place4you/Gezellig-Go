@@ -11,7 +11,7 @@ Blocked: nothing
 - GATE 1: listen to all audio (needs T14 first).
 - GATE 2: play lesson 1 on a real phone.
 - GATE 3: finish the whole module on a phone.
-- T44: deploy needs a push to GitHub Pages, which autopilot never does.
+- T44: deploy to Netlify and check the public link on a phone. Netlify builds from the repo, so it needs a push (autopilot never pushes); the site also needs redeploying after the root-base fix.
 
 ## Open questions
 - Which licence? (T04)
@@ -44,3 +44,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-16 | T43 | About page (privacy, credits, licences, disclaimer) with a home link and route; done out of order while the Playwright browser downloaded | `npm run check` passed (76 tests, incl. About page content) | licence section still waits for the owner's choice (T04)
 2026-12-16 | T42 | Playwright e2e: full lesson 1 flow to a passport stamp, plus an offline test; `npm run test:e2e` | `npm run test:e2e`: 2 passed in Chromium | not run in CI (needs a push); phone not tested (GATE 2/3)
 2026-12-16 | T40 | Offline behavior verified by the e2e test: with the browser offline after one load, home, lesson and emergency sheet still open from the service worker cache | `npm run test:e2e`: offline test passed | real phone airplane mode still belongs to GATE 2/3
+2026-12-17 | T44 (part) | Switched Vite base from `/Gezellig-Go/` to `/` for Netlify; added `netlify.toml` (build `npm run build`, publish `dist`, Node 22); Playwright URLs moved to the root; ARCHITECTURE, DECISIONS and PLAN updated | `npm run check` passed (76 tests, build precaches 9 entries); preview at http://localhost:4173/ rendered the home page with no console or page errors; `npm run test:e2e`: 2 passed | the public Netlify site still needs a redeploy (push) and a phone check
