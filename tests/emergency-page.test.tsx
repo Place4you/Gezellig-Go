@@ -11,7 +11,7 @@ describe('EmergencyPage', () => {
   it('shows the 112 call link', () => {
     window.location.hash = '#/emergency'
     render(<App />)
-    expect(screen.getByRole('link', { name: '112' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Call 112' })).toHaveAttribute(
       'href',
       'tel:112',
     )

@@ -1,16 +1,22 @@
 import { useHashRoute } from './lib/hash-router'
 import HomePage from './components/HomePage'
 import AboutPage from './components/AboutPage'
+import {
+  EmergencyIcon,
+  HomeIcon,
+  PassportIcon,
+  ReviewIcon,
+} from './components/icons'
 import LessonPage from './features/lesson/LessonPage'
 import ReviewPage from './features/review/ReviewPage'
 import PassportPage from './features/passport/PassportPage'
 import EmergencyPage from './features/emergency/EmergencyPage'
 
 const navItems = [
-  { href: '/', label: 'Home' },
-  { href: '/review', label: 'Review' },
-  { href: '/passport', label: 'Passport' },
-  { href: '/emergency', label: 'Emergency' },
+  { href: '/', label: 'Home', Icon: HomeIcon },
+  { href: '/review', label: 'Review', Icon: ReviewIcon },
+  { href: '/passport', label: 'Passport', Icon: PassportIcon },
+  { href: '/emergency', label: 'Emergency', Icon: EmergencyIcon },
 ] as const
 
 function NotFoundPage() {
@@ -54,15 +60,23 @@ export default function App() {
         <CurrentPage segments={route.segments} />
       </main>
       <nav className="bottom-nav" aria-label="Main">
-        {navItems.map((item) => (
-          <a
-            key={item.href}
-            href={`#${item.href}`}
-            aria-current={route.path === item.href ? 'page' : undefined}
-          >
-            {item.label}
-          </a>
-        ))}
+        <div className="bottom-nav__inner">
+          {navItems.map((item) => {
+            const Icon = item.Icon
+            return (
+              <a
+                key={item.href}
+                href={`#${item.href}`}
+                aria-current={route.path === item.href ? 'page' : undefined}
+              >
+                <span className="nav-icon">
+                  <Icon />
+                </span>
+                <span className="nav-label">{item.label}</span>
+              </a>
+            )
+          })}
+        </div>
       </nav>
     </div>
   )

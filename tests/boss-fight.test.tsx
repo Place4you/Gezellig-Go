@@ -77,6 +77,9 @@ describe('BossFight', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
-    expect(screen.getByText('Node 1 of 2 · 0/2 mistakes')).toBeInTheDocument()
+    expect(
+      screen.getByRole('progressbar', { name: 'Boss progress' }),
+    ).toHaveAttribute('aria-valuenow', '0')
+    expect(screen.getByText('2 lives left')).toBeInTheDocument()
   })
 })

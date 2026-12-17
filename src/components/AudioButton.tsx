@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { PlayIcon, SlowIcon } from './icons'
 
 type AudioButtonProps = {
   src: string
@@ -59,8 +60,18 @@ export default function AudioButton({
 
   return (
     <span className="audio-button">
-      <button type="button" onClick={play} aria-label={`${label}: ${text}`}>
-        {label}
+      <button
+        type="button"
+        className={
+          slow
+            ? 'btn btn--outline audio-button__btn'
+            : 'btn btn--primary audio-button__btn'
+        }
+        onClick={play}
+        aria-label={`${label}: ${text}`}
+      >
+        {slow ? <SlowIcon /> : <PlayIcon />}
+        <span>{label}</span>
       </button>
       <audio
         ref={audioRef}

@@ -29,7 +29,7 @@ describe('PassportPage', () => {
     render(<App />)
     expect(screen.getByText('4 of 4 lessons completed.')).toBeInTheDocument()
     expect(
-      screen.getByLabelText('module-3 module stamp: earned'),
+      screen.getByLabelText('Module 3: Supermarket Master: earned'),
     ).toBeInTheDocument()
     expect(screen.getAllByLabelText(/: earned$/)).toHaveLength(5)
   })

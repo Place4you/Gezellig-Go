@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { MicIcon, StopIcon } from './icons'
 
 type RecordState = 'idle' | 'recording' | 'recorded' | 'denied' | 'unsupported'
 
@@ -63,12 +64,23 @@ export default function RecordButton({ text }: { text: string }) {
   return (
     <span className="record-button">
       {state === 'recording' ? (
-        <button type="button" onClick={stopRecording}>
-          Stop
+        <button
+          type="button"
+          className="btn btn--record is-recording"
+          onClick={stopRecording}
+        >
+          <StopIcon />
+          <span>Stop</span>
+          <span className="record-button__pulse" aria-hidden="true" />
         </button>
       ) : (
-        <button type="button" onClick={() => void startRecording()}>
-          {state === 'recorded' ? 'Record again' : 'Record'}
+        <button
+          type="button"
+          className="btn btn--record"
+          onClick={() => void startRecording()}
+        >
+          <MicIcon />
+          <span>{state === 'recorded' ? 'Record again' : 'Record'}</span>
         </button>
       )}
       {recordingUrl && (
