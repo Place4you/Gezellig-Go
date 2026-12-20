@@ -7,7 +7,7 @@ import {
 
 // Usage: node scripts/validate-content.ts [--require-reviewed]
 
-const contentDir = 'src/content'
+const contentDir = 'content/modules'
 const requireReviewed = process.argv.includes('--require-reviewed')
 
 function listJsonFiles(dir: string): string[] {
@@ -22,11 +22,18 @@ function listJsonFiles(dir: string): string[] {
 const errors: string[] = []
 const files: ContentFile[] = []
 
-for (const path of listJsonFiles(contentDir)) {
-  try {
-    files.push({ path, data: JSON.parse(readFileSync(path, 'utf8')) })
-  } catch (error) {
-    errors.push(`${path}: invalid JSON (${(error as Error).message})`)
+if (!existsSync(contentDir)) {
+  errors.push(`${contentDir}: folder missing (see content/INSTRUCTIONS.md)`)
+} else {
+  for (const path of listJsonFiles(contentDir)) {
+    try {
+      files.push({ path, data: JSON.parse(readFileSync(path, 'utf8')) })
+    } catch (error) {
+      errors.push(`${path}: invalid JSON (${(error as Error).message})`)
+    }
+  }
+  if (files.length === 0) {
+    errors.push(`${contentDir}: no module JSON files found`)
   }
 }
 
@@ -50,7 +57,7 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Content OK: ${result.items.size} item(s), ${result.lessons.size} lesson(s), ${
-    requireReviewed ? 'all reviewed' : 'drafts allowed'
-  }.`,
+  `Content OK: ${result.modules.size} module(s), ${result.items.size} item(s), ${
+    result.lessons.size
+  } lesson(s), ${requireReviewed ? 'all reviewed' : 'drafts allowed'}.`,
 )

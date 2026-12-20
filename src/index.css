@@ -110,6 +110,7 @@ a {
 }
 
 .app-header {
+  position: relative;
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
@@ -136,9 +137,39 @@ a {
 
 .app-header__logo {
   display: block;
-  width: min(18rem, 100%);
+  /* Leaves room for the account chip on narrow phones. */
+  width: min(18rem, calc(100% - 10rem));
   height: auto;
   max-width: 100%;
+}
+
+.account-chip {
+  position: absolute;
+  top: 1.1rem;
+  right: var(--space);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.2rem 0.55rem 0.2rem 0.2rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-heading);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.account-chip__avatar {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-weight: 800;
 }
 
 main {
@@ -609,6 +640,16 @@ main {
 
 .lesson-card.is-done {
   border-color: #cfe0d1;
+}
+
+.lesson-card[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.lesson-card[aria-disabled='true'] .lesson-card__status {
+  background: var(--color-line);
+  color: var(--color-muted);
 }
 
 .lesson-card__body {
@@ -1121,6 +1162,100 @@ main {
 .badge--critical {
   background: var(--color-accent-strong);
   color: #fff;
+}
+
+.badge--passed {
+  background: var(--color-sage);
+  color: #fff;
+}
+
+.phrase-reward {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-sage-strong);
+}
+
+.phrase-reward--retry {
+  color: var(--color-danger);
+}
+
+.phrase-deck__stars {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--color-accent-strong);
+}
+
+.record-button__self-check {
+  min-height: 44px;
+}
+
+.record-button__fallback-note {
+  width: 100%;
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+.scene-card {
+  margin: 0.75rem 0;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #efd9c2;
+  border-radius: var(--radius);
+  background: var(--color-accent-soft);
+}
+
+.scene-card h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
+}
+
+.scene-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+/* First-visit entry gate */
+.entry-gate {
+  max-width: 30rem;
+  margin: 1rem auto;
+  padding: 1.5rem 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.entry-gate__eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
+}
+
+.entry-gate__text {
+  margin: 0.5rem 0 0;
+}
+
+.entry-gate__actions {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.1rem 0;
+}
+
+.entry-gate__actions .btn {
+  min-height: 48px;
+}
+
+.entry-gate__emergency {
+  margin: 0;
+  font-size: 0.85rem;
 }
 
 .audio-button {

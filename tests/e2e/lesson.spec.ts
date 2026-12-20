@@ -1,7 +1,41 @@
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+async function enterAsGuest(page: Page) {
+  const guest = page.getByRole('button', { name: 'Continue as guest' })
+  if (await guest.isVisible().catch(() => false)) await guest.click()
+}
+
+/** Passes every phrase card and moves on to Practice. */
+async function finishPhrases(page: Page) {
+  const start = page.getByRole('button', { name: 'Start phrases' })
+  if (await start.isVisible().catch(() => false)) await start.click()
+  for (;;) {
+    await page.getByRole('button', { name: 'I said it aloud' }).click()
+    const next = page.getByRole('button', { name: 'Next', exact: true })
+    if (await next.isEnabled()) await next.click()
+    else break
+  }
+  await page.getByRole('button', { name: 'Next stage' }).click()
+}
+
+/** Answers lesson 1's drills and moves on to the boss fight. */
+async function openBoss(page: Page) {
+  await finishPhrases(page)
+  await page
+    .getByRole('region', { name: 'Drill m3-l1-d1' })
+    .locator('.drill__options button')
+    .first()
+    .click()
+  const translate = page.getByRole('region', { name: 'Drill m3-l1-d2' })
+  await translate.getByLabel('Your translation').fill('x')
+  await translate.getByRole('button', { name: 'Check' }).click()
+  await page.getByRole('button', { name: 'Next stage' }).click()
+}
 
 test('play lesson 1 from start to passport stamp', async ({ page }) => {
   await page.goto('/')
+  await enterAsGuest(page)
   await expect(page.getByRole('heading', { name: 'Welcome!' })).toBeVisible()
 
   await page.getByRole('link', { name: /Find what you need/ }).click()
@@ -11,18 +45,23 @@ test('play lesson 1 from start to passport stamp', async ({ page }) => {
     }),
   ).toBeVisible()
 
-  await expect(
-    page.getByRole('progressbar', { name: 'Phrase progress' }),
-  ).toHaveAttribute('aria-valuenow', '1')
-  await page.getByRole('button', { name: 'Next', exact: true }).click()
-  await expect(
-    page.getByRole('progressbar', { name: 'Phrase progress' }),
-  ).toHaveAttribute('aria-valuenow', '2')
-  await page.getByRole('button', { name: 'Previous', exact: true }).click()
-  await expect(
-    page.getByRole('progressbar', { name: 'Phrase progress' }),
-  ).toHaveAttribute('aria-valuenow', '1')
+  // Scene card: the situation comes before the phrases.
+  await expect(page.getByRole('region', { name: 'Situation' })).toContainText(
+    'Dutch supermarket',
+  )
 
+  await page.getByRole('button', { name: 'Start phrases' }).click()
+  const phraseProgress = page.getByRole('progressbar', {
+    name: 'Phrase progress',
+  })
+  await expect(phraseProgress).toHaveAttribute('aria-valuenow', '1')
+  await page.getByRole('button', { name: 'I said it aloud' }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(phraseProgress).toHaveAttribute('aria-valuenow', '2')
+  await page.getByRole('button', { name: 'Previous', exact: true }).click()
+  await expect(phraseProgress).toHaveAttribute('aria-valuenow', '1')
+
+  await openBoss(page)
   const boss = page.getByRole('region', { name: 'Boss fight' })
   await boss
     .getByRole('button', { name: 'Excuse me, where can I find the milk?' })
@@ -45,7 +84,7 @@ test('play lesson 1 from start to passport stamp', async ({ page }) => {
   await expect(page).toHaveURL(/#\/$/)
 })
 
-test('the mobile lesson is a gated stepped deck', async ({ page }) => {
+test('the lesson is a gated stepped deck on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/lesson/m3-l1')
 
@@ -60,22 +99,19 @@ test('the mobile lesson is a gated stepped deck', async ({ page }) => {
   await expect(
     page.getByRole('progressbar', { name: 'Phrase progress' }),
   ).toHaveAttribute('aria-valuenow', '1')
+  await expect(
+    page.getByRole('button', { name: 'Next', exact: true }),
+  ).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Next stage' })).toBeDisabled()
   await expect(page.getByText(/Card \d+ of \d+/)).toHaveCount(0)
 
-  for (let index = 0; index < 5; index++) {
-    await page.getByRole('button', { name: 'Next', exact: true }).click()
-  }
-  await expect(
-    page.getByRole('progressbar', { name: 'Phrase progress' }),
-  ).toHaveAttribute('aria-valuenow', '6')
-  await expect(page.getByRole('button', { name: 'Next stage' })).toBeEnabled()
-  await page.getByRole('button', { name: 'Next stage' }).click()
+  await finishPhrases(page)
   await expect(page.getByText('Step 3 of 4 · Practice')).toBeVisible()
 })
 
 test('works offline after the first load', async ({ page, context }) => {
   await page.goto('/')
+  await enterAsGuest(page)
   await expect(page.getByRole('heading', { name: 'Welcome!' })).toBeVisible()
 
   await page.evaluate(() => navigator.serviceWorker.ready)

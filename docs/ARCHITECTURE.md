@@ -25,13 +25,17 @@
   the local recording never depends on recognition.
 
 ## Folders
-src/{components,features/{lesson,review,passport,emergency},lib,content}
-public/audio/  scripts/  tests/
+content/modules/ (drop-in module JSON; authoring contract in content/INSTRUCTIONS.md)
+src/{components,features/{lesson,review,passport,emergency,profile},lib,content}
+public/audio/  scripts/  tests/  db/  netlify/functions/
 
 ## Content model
+Module file (`content/modules/<module-id>.json`): id, number, title, theme, items[], lessons[].
+The app imports every module file statically with `import.meta.glob`, so adding a module needs
+no app code change and the PWA precaches it with the bundle (no runtime fetch).
 Item: id, nl, en, register (formal|informal|neutral), critical, speaker (learner|local),
 pronunciationTip, audio, audioSlow, status (draft|reviewed), reviewer
-Lesson: id, moduleId, mission, itemIds, drills[], boss { nodes[], passRule }
+Lesson: id, moduleId (must equal the module id), mission, scene, itemIds, drills[], boss { nodes[], passRule }
 Production builds must FAIL if a lesson uses a draft item. Dev builds show a "draft" badge.
 
 ## Saved progress

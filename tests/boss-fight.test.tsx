@@ -32,6 +32,7 @@ const lesson: Lesson = {
   id: 'test-lesson',
   moduleId: 'module-3',
   mission: 'Test mission',
+  scene: 'Test scene.',
   itemIds: ['a', 'b'],
   drills: [{ id: 'd1', type: 'listen', itemIds: ['a'] }],
   boss: {

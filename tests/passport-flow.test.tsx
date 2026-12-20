@@ -6,6 +6,7 @@ import {
   loadProgress,
   saveProgress,
 } from '../src/lib/progress'
+import { openBoss } from './lesson-helpers'
 
 const firstNode = 'Excuse me, where can I find the milk?'
 const secondNode = 'The bread is at the bakery, on the left.'
@@ -42,6 +43,7 @@ describe('Passport stamp rule (boss success only)', () => {
   it('awards no stamp when the boss fight fails', () => {
     window.location.hash = '#/lesson/m3-l1'
     const { container } = render(<App />)
+    openBoss()
 
     clickWrong(container, firstNode)
     clickWrong(container, firstNode)
@@ -55,6 +57,7 @@ describe('Passport stamp rule (boss success only)', () => {
   it('awards no stamp for an unfinished boss fight', () => {
     window.location.hash = '#/lesson/m3-l1'
     render(<App />)
+    openBoss()
 
     clickCorrect(firstNode)
     expect(
@@ -69,6 +72,7 @@ describe('Passport stamp rule (boss success only)', () => {
   it('awards the stamp on boss success and keeps it after a refresh', () => {
     window.location.hash = '#/lesson/m3-l1'
     const first = render(<App />)
+    openBoss()
 
     clickCorrect(firstNode)
     clickCorrect(secondNode)
@@ -92,6 +96,7 @@ describe('Passport stamp rule (boss success only)', () => {
     })
     window.location.hash = '#/lesson/m3-l1'
     render(<App />)
+    openBoss()
 
     clickCorrect(firstNode)
     clickCorrect(secondNode)

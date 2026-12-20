@@ -51,9 +51,26 @@ export const lessonSchema = z.strictObject({
   id: z.string().min(1),
   moduleId: z.string().min(1),
   mission: z.string().min(1),
+  /** 2-3 plain-language lines describing the situation before phrases. */
+  scene: z.string().min(1),
   itemIds: z.array(z.string().min(1)).min(1),
   drills: z.array(drillSchema).min(1),
   boss: bossSchema,
 })
 
 export type Lesson = z.infer<typeof lessonSchema>
+
+/**
+ * One file per module: `content/modules/<module-id>.json`.
+ * The module metadata lives here so adding a module needs no app code change.
+ */
+export const moduleFileSchema = z.strictObject({
+  id: z.string().min(1),
+  number: z.number().int().min(1),
+  title: z.string().min(1),
+  theme: z.string().min(1),
+  items: z.array(itemSchema),
+  lessons: z.array(lessonSchema),
+})
+
+export type ModuleFile = z.infer<typeof moduleFileSchema>

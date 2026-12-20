@@ -6,9 +6,12 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
+import { setEntryChoice } from '../src/lib/profile'
 
 beforeEach(() => {
   window.location.hash = ''
+  window.localStorage.clear()
+  setEntryChoice('guest')
 })
 
 afterEach(() => {
@@ -56,6 +59,14 @@ describe('App', () => {
     render(<App />)
     const nav = within(screen.getByRole('navigation', { name: 'Main' }))
     expect(nav.getByRole('link', { name: 'Profile' })).toHaveAttribute(
+      'href',
+      '#/profile',
+    )
+  })
+
+  it('shows a guest account chip that opens the profile', () => {
+    render(<App />)
+    expect(screen.getByRole('link', { name: 'Account: Guest' })).toHaveAttribute(
       'href',
       '#/profile',
     )

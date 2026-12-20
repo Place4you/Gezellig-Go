@@ -14,7 +14,11 @@ import ReviewPage from './features/review/ReviewPage'
 import PassportPage from './features/passport/PassportPage'
 import EmergencyPage from './features/emergency/EmergencyPage'
 import ProfilePage from './features/profile/ProfilePage'
-import { flushProgressOnHide, hydrateProgress } from './lib/sync'
+import {
+  flushProgressOnHide,
+  getCurrentUser,
+  hydrateProgress,
+} from './lib/sync'
 
 const navItems = [
   { href: '/', label: 'Home', Icon: HomeIcon },
@@ -77,6 +81,9 @@ function useSessionLifecycle() {
 export default function App() {
   const route = useHashRoute()
   useSessionLifecycle()
+  const user = getCurrentUser()
+  const chipName = user?.email ?? 'Guest'
+  const initials = (user?.email?.[0] ?? 'G').toUpperCase()
 
   return (
     <div className="app">
@@ -92,6 +99,18 @@ export default function App() {
             />
           </a>
         </h1>
+        <a
+          className="account-chip"
+          href="#/profile"
+          aria-label={`Account: ${chipName}`}
+        >
+          <span className="account-chip__avatar" aria-hidden="true">
+            {initials}
+          </span>
+          <span className="account-chip__label" aria-hidden="true">
+            {user ? 'Account' : 'Guest'}
+          </span>
+        </a>
       </header>
       <main>
         <CurrentPage segments={route.segments} />

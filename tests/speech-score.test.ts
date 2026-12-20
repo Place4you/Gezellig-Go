@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeSpeech, scoreSpeech } from '../src/lib/speech-score'
+import { normalizeSpeech, scoreSpeech, speechPasses } from '../src/lib/speech-score'
 
 describe('speech scoring', () => {
   it('normalizes case and punctuation', () => {
@@ -52,5 +52,16 @@ describe('speech scoring', () => {
       expect(score).toBeGreaterThanOrEqual(0)
       expect(score).toBeLessThanOrEqual(10)
     }
+  })
+})
+
+describe('speechPasses', () => {
+  it('passes only scores strictly above 6', () => {
+    expect(speechPasses(0)).toBe(false)
+    expect(speechPasses(6)).toBe(false)
+    expect(speechPasses(6.1)).toBe(true)
+    expect(speechPasses(7)).toBe(true)
+    expect(speechPasses(10)).toBe(true)
+    expect(speechPasses(Number.NaN)).toBe(false)
   })
 })

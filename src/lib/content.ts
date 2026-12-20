@@ -1,29 +1,30 @@
-import { z } from 'zod'
 import {
-  itemSchema,
-  lessonSchema,
+  moduleFileSchema,
   type Item,
   type Lesson,
+  type ModuleFile,
 } from '../content/schema.ts'
 
-const itemFileSchema = z.array(itemSchema)
-const lessonFileSchema = z.array(lessonSchema)
-
-function loadFiles<T>(modules: Record<string, unknown>, schema: z.ZodType<T[]>): T[] {
-  return Object.values(modules).flatMap((data) => schema.parse(data))
-}
-
-const itemModules = import.meta.glob('../content/**/items.json', {
-  eager: true,
-  import: 'default',
-})
-const lessonModules = import.meta.glob('../content/**/lessons.json', {
+/**
+ * Drop-in modules: every `content/modules/*.json` is imported statically at
+ * build time, so Vite bundles it and the service worker precaches it. There
+ * is no runtime fetch and the app keeps working offline.
+ */
+const moduleModules = import.meta.glob('../../content/modules/*.json', {
   eager: true,
   import: 'default',
 })
 
-export const items: Item[] = loadFiles(itemModules, itemFileSchema)
-export const lessons: Lesson[] = loadFiles(lessonModules, lessonFileSchema)
+export const moduleFiles: ModuleFile[] = Object.values(moduleModules).map(
+  (data) => moduleFileSchema.parse(data),
+)
+
+export const items: Item[] = moduleFiles.flatMap(
+  (moduleFile) => moduleFile.items,
+)
+export const lessons: Lesson[] = moduleFiles.flatMap(
+  (moduleFile) => moduleFile.lessons,
+)
 
 const itemsById = new Map(items.map((item) => [item.id, item]))
 const lessonsById = new Map(lessons.map((lesson) => [lesson.id, lesson]))

@@ -277,4 +277,36 @@ describe('RecordButton', () => {
       screen.getByText(/Speech check is not available/),
     ).toBeInTheDocument()
   })
+
+  it('offers a self-check fallback and reports it', () => {
+    const onResult = vi.fn()
+    render(<RecordButton text="Hallo" onResult={onResult} />)
+
+    expect(screen.getByText(/Browser speech unavailable/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'I said it aloud' }))
+
+    expect(onResult).toHaveBeenCalledWith({
+      score: null,
+      reason: 'self-check',
+    })
+    expect(screen.getByText(/Self-check saved/)).toBeInTheDocument()
+  })
+
+  it('reports a scored result to the lesson', async () => {
+    const instances = stubRecognition()
+    stubRecordingSuccess()
+    const onResult = vi.fn()
+
+    render(<RecordButton text="Hallo" onResult={onResult} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }))
+    await waitFor(() => expect(instances).toHaveLength(1))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
+    act(() => {
+      instances[0].onresult?.(resultEvent('Hallo'))
+      instances[0].onend?.()
+    })
+
+    expect(await screen.findByText('10/10')).toBeInTheDocument()
+    expect(onResult).toHaveBeenCalledWith({ score: 10, heard: 'Hallo' })
+  })
 })

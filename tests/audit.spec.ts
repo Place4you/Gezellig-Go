@@ -27,13 +27,58 @@ type AuditLesson = {
   boss: { nodes: { id: string; itemId: string }[]; passRule: string }
 }
 
-const itemsData = JSON.parse(
-  readFileSync('src/content/module-3/items.json', 'utf8'),
-) as AuditItem[]
-const lessonsData = JSON.parse(
-  readFileSync('src/content/module-3/lessons.json', 'utf8'),
-) as AuditLesson[]
+const moduleData = JSON.parse(
+  readFileSync('content/modules/module-3.json', 'utf8'),
+) as { items: AuditItem[]; lessons: AuditLesson[] }
+const itemsData = moduleData.items
+const lessonsData = moduleData.lessons
 const itemsById = new Map(itemsData.map((item) => [item.id, item]))
+
+async function enterAsGuest(page: Page) {
+  const guest = page.getByRole('button', { name: 'Continue as guest' })
+  if (await guest.isVisible().catch(() => false)) await guest.click()
+}
+
+async function startPhrases(page: Page) {
+  const start = page.getByRole('button', { name: 'Start phrases' })
+  if (await start.isVisible().catch(() => false)) await start.click()
+}
+
+/** Passes every phrase card and lands on Practice. */
+async function finishPhrases(page: Page) {
+  await startPhrases(page)
+  for (;;) {
+    await page.getByRole('button', { name: 'I said it aloud' }).click()
+    const next = page.getByRole('button', { name: 'Next', exact: true })
+    if (await next.isEnabled()) await next.click()
+    else break
+  }
+  await page.getByRole('button', { name: 'Next stage' }).click()
+}
+
+async function answerDrills(page: Page, auditLesson: AuditLesson) {
+  for (const drill of auditLesson.drills) {
+    const card = page.getByRole('region', { name: `Drill ${drill.id}` })
+    if (drill.type === 'listen') {
+      await card.locator('.drill__options button').first().click()
+    } else if (drill.type === 'translate') {
+      await card.getByLabel('Your translation').fill('x')
+      await card.getByRole('button', { name: 'Check' }).click()
+    } else if (drill.type === 'order') {
+      const tokens = card.locator('.drill__tokens button')
+      const count = await tokens.count()
+      for (let index = 0; index < count; index++) await tokens.nth(index).click()
+      await card.getByRole('button', { name: 'Check' }).click()
+    }
+  }
+  await page.getByRole('button', { name: 'Next stage' }).click()
+}
+
+/** Unlocks and opens the Boss Fight stage from a fresh lesson page. */
+async function openBoss(page: Page, auditLesson: AuditLesson) {
+  await finishPhrases(page)
+  await answerDrills(page, auditLesson)
+}
 
 test.beforeAll(() => {
   mkdirSync(shots, { recursive: true })
@@ -61,6 +106,7 @@ test.describe('Phase 2 - navigation and first-time experience', () => {
       })
 
       await page.goto(`/${route.hash}`)
+      if (route.name === 'home') await enterAsGuest(page)
       await expect(
         page.getByRole('heading', { level: 1, name: 'Gezellig Go' }),
       ).toBeVisible()
@@ -80,6 +126,7 @@ test.describe('Phase 2 - navigation and first-time experience', () => {
 
   test('bottom navigation reaches every main destination', async ({ page }) => {
     await page.goto('/')
+    await enterAsGuest(page)
     const nav = page.getByRole('navigation', { name: 'Main' })
 
     for (const label of ['Review', 'Passport', 'Emergency', 'Profile', 'Home']) {
@@ -107,6 +154,7 @@ test.describe('Phase 2 - navigation and first-time experience', () => {
 
   test('back and forward navigation follow the history', async ({ page }) => {
     await page.goto('/')
+    await enterAsGuest(page)
     await page.getByRole('link', { name: /Find what you need/ }).click()
     await expect(
       page.getByRole('heading', {
@@ -143,6 +191,7 @@ test.describe('Phase 2 - navigation and first-time experience', () => {
     page,
   }) => {
     await page.goto('/')
+    await enterAsGuest(page)
     const card = page.getByRole('link', { name: /Find what you need/ })
     await expect(card).toContainText('phrases')
     await expect(card).not.toContainText('m3-l1')
@@ -185,6 +234,7 @@ test.describe('Phase 3 - lessons and phrase content', () => {
       await expect(
         page.getByRole('heading', { name: lesson.mission }),
       ).toBeVisible()
+      await startPhrases(page)
 
       const cards = page
         .getByRole('list', { name: 'Phrases' })
@@ -220,7 +270,10 @@ test.describe('Phase 3 - lessons and phrase content', () => {
         }
 
         if (index < lesson.itemIds.length - 1) {
-          await page.getByRole('button', { name: 'Next' }).click()
+          await page.getByRole('button', { name: 'I said it aloud' }).click()
+          await page
+            .getByRole('button', { name: 'Next', exact: true })
+            .click()
           await expect(
             page.getByRole('progressbar', { name: 'Phrase progress' }),
           ).toHaveAttribute('aria-valuenow', String(index + 2))
@@ -247,19 +300,21 @@ test.describe('Phase 3 - lessons and phrase content', () => {
 
   test('home lists every lesson exactly once', async ({ page }) => {
     await page.goto('/')
+    await enterAsGuest(page)
     const list = page.getByRole('list', { name: 'Missions' })
     await expect(list.getByRole('listitem')).toHaveCount(lessonsData.length)
+    // Only lesson 1 is open; the rest are visibly locked, not links.
+    await expect(list.getByRole('link')).toHaveCount(1)
+    await expect(list.locator('.lesson-card[aria-disabled="true"]')).toHaveCount(
+      lessonsData.length - 1,
+    )
     for (const lesson of lessonsData) {
-      await expect(
-        list.getByRole('link', { name: new RegExp(escapeRegExp(lesson.mission)) }),
-      ).toHaveCount(1)
+      await expect(list.getByText(lesson.mission, { exact: true })).toHaveCount(
+        1,
+      )
     }
   })
 })
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
 
 test.describe('Phase 4 - audio and speech', () => {
   const firstLesson = lessonsData[0]
@@ -270,6 +325,7 @@ test.describe('Phase 4 - audio and speech', () => {
   }) => {
     if (!firstItem) throw new Error('audit data: first item missing')
     await page.goto(`/#/lesson/${firstLesson.id}`)
+    await startPhrases(page)
     const card = page
       .getByRole('list', { name: 'Phrases' })
       .getByRole('listitem')
@@ -286,6 +342,7 @@ test.describe('Phase 4 - audio and speech', () => {
     if (!firstItem) throw new Error('audit data: first item missing')
 
     await page.goto(`/#/lesson/${firstLesson.id}`)
+    await startPhrases(page)
     const card = page
       .getByRole('list', { name: 'Phrases' })
       .getByRole('listitem')
@@ -352,6 +409,7 @@ test.describe('Phase 4 - audio and speech', () => {
     })
 
     await page.goto(`/#/lesson/${firstLesson.id}`)
+    await startPhrases(page)
     const card = page
       .getByRole('list', { name: 'Phrases' })
       .getByRole('listitem')
@@ -409,6 +467,7 @@ test.describe('Phase 4 - audio and speech', () => {
     })
 
     await page.goto(`/#/lesson/${firstLesson.id}`)
+    await startPhrases(page)
     const card = page
       .getByRole('list', { name: 'Phrases' })
       .getByRole('listitem')
@@ -437,6 +496,7 @@ test.describe('Phase 4 - audio and speech', () => {
     })
 
     await page.goto(`/#/lesson/${firstLesson.id}`)
+    await startPhrases(page)
     const card = page
       .getByRole('list', { name: 'Phrases' })
       .getByRole('listitem')
@@ -454,6 +514,7 @@ test.describe('Phase 5 - recording (hardware not available: SIMULATED)', () => {
 
   async function openFirstCard(page: Page) {
     await page.goto(`/#/lesson/${firstLesson.id}`)
+    await startPhrases(page)
     return page
       .getByRole('list', { name: 'Phrases' })
       .getByRole('listitem')
@@ -629,6 +690,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
     if (!item) throw new Error('audit data: listen item missing')
 
     await page.goto(`/#/lesson/${lesson.id}`)
+    await finishPhrases(page)
     const drill = page.getByRole('region', { name: `Drill ${listenDrill.id}` })
     await expect(drill.getByText('Listen and choose the meaning.')).toBeVisible()
     await clickOption(drill, item.en, true)
@@ -643,6 +705,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
     if (!item) throw new Error('audit data: listen item missing')
 
     await page.goto(`/#/lesson/${lesson.id}`)
+    await finishPhrases(page)
     const drill = page.getByRole('region', { name: `Drill ${listenDrill.id}` })
     await clickOption(drill, item.en, false)
     await expect(drill.getByRole('status')).toHaveText(
@@ -664,6 +727,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
     if (!item) throw new Error('audit data: listen item missing')
 
     await page.goto(`/#/lesson/${lesson.id}`)
+    await finishPhrases(page)
     const drill = page.getByRole('region', { name: `Drill ${listenDrill.id}` })
     await expect(drill.getByText(item.nl)).toHaveCount(0)
     await drill.getByRole('button', { name: 'Show text' }).click()
@@ -678,6 +742,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
     if (!item) throw new Error('audit data: translate item missing')
 
     await page.goto(`/#/lesson/${lesson.id}`)
+    await finishPhrases(page)
     const drill = page.getByRole('region', {
       name: `Drill ${translateDrill.id}`,
     })
@@ -708,6 +773,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
     expect(new Set(words).size).toBe(words.length)
 
     await page.goto(`/#/lesson/${orderLesson.id}`)
+    await finishPhrases(page)
     const drill = page.getByRole('region', { name: `Drill ${orderDrill.id}` })
     await expect(drill.getByRole('button', { name: 'Check' })).toBeDisabled()
 
@@ -732,6 +798,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
     page,
   }) => {
     await page.goto(`/#/lesson/${lesson.id}`)
+    await openBoss(page, lesson)
     const boss = page.getByRole('region', { name: 'Boss fight' })
     await expect(boss.getByText(lesson.boss.passRule)).toBeVisible()
     await expect(
@@ -760,6 +827,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
     if (!firstNodeItem) throw new Error('audit data: boss item missing')
 
     await page.goto(`/#/lesson/${lesson.id}`)
+    await openBoss(page, lesson)
     const boss = page.getByRole('region', { name: 'Boss fight' })
     await clickBossOption(boss, firstNodeItem, false)
 
@@ -787,6 +855,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
     if (!firstNodeItem) throw new Error('audit data: boss item missing')
 
     await page.goto(`/#/lesson/${lesson.id}`)
+    await openBoss(page, lesson)
     const boss = page.getByRole('region', { name: 'Boss fight' })
     await clickBossOption(boss, firstNodeItem, false)
     await clickBossOption(boss, firstNodeItem, false)
@@ -806,6 +875,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
     page,
   }) => {
     await page.goto(`/#/lesson/${lesson.id}`)
+    await openBoss(page, lesson)
     const boss = page.getByRole('region', { name: 'Boss fight' })
 
     for (const node of lesson.boss.nodes) {
@@ -828,6 +898,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
 })
 
 async function passBoss(page: Page, auditLesson: AuditLesson): Promise<void> {
+  await openBoss(page, auditLesson)
   const boss = page.getByRole('region', { name: 'Boss fight' })
   for (const node of auditLesson.boss.nodes) {
     const item = itemsById.get(node.itemId)
@@ -917,6 +988,7 @@ test.describe('Phase 7 - passport, review and persistence', () => {
       .getByRole('navigation', { name: 'Main' })
       .getByRole('link', { name: 'Home' })
       .click()
+    await enterAsGuest(page)
     await expect(page.locator('.lesson-card.is-done')).toHaveCount(1)
     await expect(page.getByText('1 of 4 completed')).toBeVisible()
     await page
@@ -997,6 +1069,9 @@ test.describe('Phase 7 - passport, review and persistence', () => {
       })
     })
     await page.goto('/')
+    // Storage is blocked, so the gate cannot persist: choosing guest still
+    // enters the app in memory without crashing.
+    await page.getByRole('button', { name: 'Continue as guest' }).click()
     // Assert the crash evidence first so a failure prints the real exception.
     expect(pageErrors).toEqual([])
     expect(consoleErrors).toEqual([])
@@ -1055,6 +1130,7 @@ test.describe('Phase 7 - passport, review and persistence', () => {
 
   test('passing a lesson enrolls its phrases for review', async ({ page }) => {
     await page.goto('/#/lesson/m3-l1')
+    await openBoss(page, lesson)
     const boss = page.getByRole('region', { name: 'Boss fight' })
     await boss
       .getByRole('button', { name: 'Excuse me, where can I find the milk?' })
@@ -1419,6 +1495,7 @@ test.describe('Phase 9 - responsive and accessibility', () => {
     page,
   }) => {
     await page.goto('/')
+    await enterAsGuest(page)
     const stops: {
       tag: string
       label: string
@@ -1463,16 +1540,20 @@ test.describe('Phase 9 - responsive and accessibility', () => {
     page,
   }) => {
     await page.goto('/#/lesson/m3-l1')
-    const lessonSamples = await contrastSamples(page, [
+    await startPhrases(page)
+    const phraseSamples = await contrastSamples(page, [
       '.app-header h1',
       '.badge--critical',
       '.btn--primary',
       '.phrase-card__nl',
       '.phrase-card__en',
       '.phrase-card__tip',
-      '.boss__bubble p',
     ])
+    await finishPhrases(page)
+    await answerDrills(page, lessonsData[0])
+    const bossSamples = await contrastSamples(page, ['.boss__bubble p'])
     await page.goto('/')
+    await enterAsGuest(page)
     const homeSamples = await contrastSamples(page, [
       'main p',
       '.bottom-nav a[aria-current="page"]',
@@ -1480,7 +1561,7 @@ test.describe('Phase 9 - responsive and accessibility', () => {
       '.hero__progress-text',
       '.how-step__hint',
     ])
-    const all = [...lessonSamples, ...homeSamples]
+    const all = [...phraseSamples, ...bossSamples, ...homeSamples]
     writeFileSync(`${logs}/contrast.json`, JSON.stringify(all, null, 2))
     for (const sample of all) {
       expect(
@@ -1493,6 +1574,7 @@ test.describe('Phase 9 - responsive and accessibility', () => {
   test('reduced motion turns transitions off', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
+    await enterAsGuest(page)
     const duration = await page
       .locator('.lesson-card')
       .first()

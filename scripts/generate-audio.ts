@@ -1,8 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { z } from 'zod'
-import { itemSchema, type Item } from '../src/content/schema.ts'
+import { moduleFileSchema, type Item } from '../src/content/schema.ts'
 
 // Usage:
 //   node scripts/generate-audio.ts --model <voice.onnx> [--dry-run] [--force] [--only <item-id>]
@@ -46,12 +45,9 @@ function listJsonFiles(dir: string): string[] {
 }
 
 function readItems(): Item[] {
-  const itemFileSchema = z.array(itemSchema)
-  return listJsonFiles('src/content')
-    .filter((path) => path.endsWith('items.json'))
-    .flatMap((path) =>
-      itemFileSchema.parse(JSON.parse(readFileSync(path, 'utf8'))),
-    )
+  return listJsonFiles('content/modules').flatMap((path) =>
+    moduleFileSchema.parse(JSON.parse(readFileSync(path, 'utf8'))).items,
+  )
 }
 
 function run(command: string, commandArgs: string[], input?: string): void {

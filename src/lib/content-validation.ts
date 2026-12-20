@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import {
-  itemSchema,
-  lessonSchema,
+  moduleFileSchema,
   type Item,
   type Lesson,
+  type ModuleFile,
 } from '../content/schema.ts'
 
 export type ContentFile = {
@@ -19,11 +19,9 @@ export type ContentValidationOptions = {
 export type ContentValidationResult = {
   items: Map<string, Item>
   lessons: Map<string, Lesson>
+  modules: Map<string, ModuleFile>
   errors: string[]
 }
-
-const itemFileSchema = z.array(itemSchema)
-const lessonFileSchema = z.array(lessonSchema)
 
 function formatIssues(prefix: string, error: z.ZodError): string[] {
   return error.issues.map((issue) => {
@@ -32,6 +30,11 @@ function formatIssues(prefix: string, error: z.ZodError): string[] {
   })
 }
 
+/**
+ * Validates drop-in module files (`content/modules/<module-id>.json`).
+ * Cross-module ids must stay unique; a lesson must belong to its module;
+ * every drill, boss node and lesson reference must point at a real item.
+ */
 export function validateContent(
   files: ContentFile[],
   options: ContentValidationOptions = {},
@@ -39,38 +42,41 @@ export function validateContent(
   const errors: string[] = []
   const items = new Map<string, Item>()
   const lessons = new Map<string, Lesson>()
+  const modules = new Map<string, ModuleFile>()
 
   for (const file of files) {
-    if (file.path.endsWith('items.json')) {
-      const parsed = itemFileSchema.safeParse(file.data)
-      if (!parsed.success) {
-        errors.push(...formatIssues(file.path, parsed.error))
-        continue
-      }
-      for (const item of parsed.data) {
-        if (items.has(item.id)) {
-          errors.push(`${file.path}: duplicate item id "${item.id}"`)
-        } else {
-          items.set(item.id, item)
-        }
-      }
-    } else if (file.path.endsWith('lessons.json')) {
-      const parsed = lessonFileSchema.safeParse(file.data)
-      if (!parsed.success) {
-        errors.push(...formatIssues(file.path, parsed.error))
-        continue
-      }
-      for (const lesson of parsed.data) {
-        if (lessons.has(lesson.id)) {
-          errors.push(`${file.path}: duplicate lesson id "${lesson.id}"`)
-        } else {
-          lessons.set(lesson.id, lesson)
-        }
-      }
+    const parsed = moduleFileSchema.safeParse(file.data)
+    if (!parsed.success) {
+      errors.push(...formatIssues(file.path, parsed.error))
+      continue
+    }
+    const moduleFile = parsed.data
+
+    if (modules.has(moduleFile.id)) {
+      errors.push(`${file.path}: duplicate module id "${moduleFile.id}"`)
     } else {
-      errors.push(
-        `${file.path}: unknown content file (expected *items.json or *lessons.json)`,
-      )
+      modules.set(moduleFile.id, moduleFile)
+    }
+
+    for (const item of moduleFile.items) {
+      if (items.has(item.id)) {
+        errors.push(`${file.path}: duplicate item id "${item.id}"`)
+      } else {
+        items.set(item.id, item)
+      }
+    }
+
+    for (const lesson of moduleFile.lessons) {
+      if (lesson.moduleId !== moduleFile.id) {
+        errors.push(
+          `lesson "${lesson.id}": moduleId "${lesson.moduleId}" does not match module "${moduleFile.id}"`,
+        )
+      }
+      if (lessons.has(lesson.id)) {
+        errors.push(`${file.path}: duplicate lesson id "${lesson.id}"`)
+      } else {
+        lessons.set(lesson.id, lesson)
+      }
     }
   }
 
@@ -110,5 +116,5 @@ export function validateContent(
     }
   }
 
-  return { items, lessons, errors }
+  return { items, lessons, modules, errors }
 }

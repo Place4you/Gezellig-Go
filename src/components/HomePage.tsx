@@ -1,8 +1,14 @@
+import { useState } from 'react'
 import { getItems, lessons } from '../lib/content'
 import { getModuleMeta } from '../lib/modules'
 import { loadProgress } from '../lib/progress'
-import { getActiveProfileId } from '../lib/profile'
+import {
+  getActiveProfileId,
+  needsEntryGate,
+  setEntryChoice,
+} from '../lib/profile'
 import { reviewQueue } from '../lib/review'
+import EntryGate from './EntryGate'
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -14,6 +20,19 @@ import {
 type Step = 'done' | 'next' | 'upcoming'
 
 export default function HomePage() {
+  const [entered, setEntered] = useState(() => !needsEntryGate())
+
+  if (!entered) {
+    return (
+      <EntryGate
+        onChoose={(choice) => {
+          setEntryChoice(choice)
+          setEntered(true)
+        }}
+      />
+    )
+  }
+
   const progress = loadProgress(undefined, getActiveProfileId())
   const completed = new Set(progress.completedLessons)
   const moduleId = lessons[0]?.moduleId ?? 'module-3'
@@ -126,13 +145,41 @@ export default function HomePage() {
           Your journey
         </h3>
         <p className="journey-note">
-          You can open any mission - the path shows the recommended order.
+          Missions unlock in order - finish one to open the next.
         </p>
         <ol className="lesson-list journey" aria-label="Missions">
           {lessons.map((lesson, index) => {
             const step = stepFor(lesson.id)
             const isDone = step === 'done'
+            const previous = lessons[index - 1]
+            const locked = index > 0 && previous !== undefined && !completed.has(previous.id)
             const phraseCount = getItems(lesson.itemIds).length
+            const cardBody = (
+              <>
+                <span className="lesson-card__body">
+                  <span className="lesson-card__mission">
+                    {lesson.mission}
+                  </span>
+                  <span className="lesson-card__meta">
+                    {phraseCount} phrases · ~6 min
+                    {isDone
+                      ? ' · stamp earned'
+                      : locked
+                        ? ' · finish the previous mission'
+                        : ''}
+                  </span>
+                </span>
+                <span className="lesson-card__status" aria-hidden="true">
+                  {isDone ? (
+                    <StarIcon />
+                  ) : locked ? (
+                    <LockIcon />
+                  ) : (
+                    <ArrowRightIcon />
+                  )}
+                </span>
+              </>
+            )
             return (
               <li key={lesson.id} className={`journey__step is-${step}`}>
                 <span className="journey__dot" aria-hidden="true">
@@ -144,26 +191,25 @@ export default function HomePage() {
                     <LockIcon />
                   )}
                 </span>
-                <a
-                  className={isDone ? 'lesson-card is-done' : 'lesson-card'}
-                  href={`#/lesson/${lesson.id}`}
-                  aria-label={`${lesson.mission} ${phraseCount} phrases${
-                    isDone ? ', completed' : ''
-                  }`}
-                >
-                  <span className="lesson-card__body">
-                    <span className="lesson-card__mission">
-                      {lesson.mission}
-                    </span>
-                    <span className="lesson-card__meta">
-                      {phraseCount} phrases · ~6 min
-                      {isDone ? ' · stamp earned' : ''}
-                    </span>
+                {locked ? (
+                  <span
+                    className="lesson-card is-locked"
+                    aria-disabled="true"
+                    aria-label={`${lesson.mission} locked`}
+                  >
+                    {cardBody}
                   </span>
-                  <span className="lesson-card__status" aria-hidden="true">
-                    {isDone ? <StarIcon /> : <ArrowRightIcon />}
-                  </span>
-                </a>
+                ) : (
+                  <a
+                    className={isDone ? 'lesson-card is-done' : 'lesson-card'}
+                    href={`#/lesson/${lesson.id}`}
+                    aria-label={`${lesson.mission} ${phraseCount} phrases${
+                      isDone ? ', completed' : ''
+                    }`}
+                  >
+                    {cardBody}
+                  </a>
+                )}
               </li>
             )
           })}

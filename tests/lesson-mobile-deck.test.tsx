@@ -1,19 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
-
-function setMobileViewport() {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: query.includes('max-width'),
-    media: query,
-    onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  })) as unknown as typeof window.matchMedia
-}
 
 function stepNav() {
   return within(screen.getByRole('navigation', { name: 'Lesson steps' }))
@@ -22,15 +9,13 @@ function stepNav() {
 beforeEach(() => {
   window.localStorage.clear()
   window.location.hash = '#/lesson/m3-l1'
-  setMobileViewport()
 })
 
 afterEach(() => {
   cleanup()
-  Reflect.deleteProperty(window, 'matchMedia')
 })
 
-describe('mobile stepped lesson deck', () => {
+describe('stepped lesson deck', () => {
   it('shows one stage at a time and locks later stages', () => {
     render(<App />)
 
@@ -48,7 +33,7 @@ describe('mobile stepped lesson deck', () => {
     expect(screen.getByText('Step 1 of 4 · Scene')).toBeInTheDocument()
   })
 
-  it('unlocks Phrases after starting and Practice only after the last card', () => {
+  it('unlocks Phrases after starting and Practice only after every phrase passes', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Start phrases' }))
 
@@ -59,11 +44,15 @@ describe('mobile stepped lesson deck', () => {
     )
     expect(stepNav().getByRole('button', { name: 'Practice' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Next stage' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
     // No "Card X of N" text: the progress bar carries the state.
     expect(screen.queryByText(/Card \d+ of \d+/)).not.toBeInTheDocument()
 
-    for (let index = 0; index < 5; index++) {
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    for (let index = 0; index < 6; index++) {
+      fireEvent.click(screen.getByRole('button', { name: 'I said it aloud' }))
+      if (index < 5) {
+        fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      }
     }
     expect(
       screen.getByRole('progressbar', { name: 'Phrase progress' }),
@@ -79,7 +68,7 @@ describe('mobile stepped lesson deck', () => {
     expect(screen.getByRole('heading', { name: 'Phrases' })).toBeInTheDocument()
   })
 
-  it('steps phrase cards with a horizontal swipe', () => {
+  it('blocks forward swipes until the phrase is passed, then steps both ways', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Start phrases' }))
     const deck = document.querySelector('.phrase-deck')
@@ -88,6 +77,11 @@ describe('mobile stepped lesson deck', () => {
       name: 'Phrase progress',
     })
 
+    fireEvent.touchStart(deck, { touches: [{ clientX: 220 }] })
+    fireEvent.touchEnd(deck, { changedTouches: [{ clientX: 120 }] })
+    expect(progress).toHaveAttribute('aria-valuenow', '1')
+
+    fireEvent.click(screen.getByRole('button', { name: 'I said it aloud' }))
     fireEvent.touchStart(deck, { touches: [{ clientX: 220 }] })
     fireEvent.touchEnd(deck, { changedTouches: [{ clientX: 120 }] })
     expect(progress).toHaveAttribute('aria-valuenow', '2')

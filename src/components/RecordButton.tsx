@@ -8,7 +8,20 @@ import { MicIcon, StopIcon } from './icons'
 
 type RecordState = 'idle' | 'recording' | 'recorded' | 'denied' | 'unsupported'
 
-export default function RecordButton({ text }: { text: string }) {
+export type RecordResult =
+  | { score: number; heard: string }
+  | {
+      score: null
+      reason: 'self-check' | 'unavailable' | 'no-speech' | 'error'
+    }
+
+export default function RecordButton({
+  text,
+  onResult,
+}: {
+  text: string
+  onResult?: (result: RecordResult) => void
+}) {
   const [state, setState] = useState<RecordState>('idle')
   const [recordingUrl, setRecordingUrl] = useState<string | null>(null)
   const [speech, setSpeech] = useState<SpeechScore | null>(null)
@@ -85,13 +98,23 @@ export default function RecordButton({ text }: { text: string }) {
     // Prefer the final transcript, fall back to the last interim one.
     const transcript = (transcriptRef.current || interimRef.current).trim()
     if (transcript) {
-      setSpeech(scoreSpeech(text, transcript))
+      const result = scoreSpeech(text, transcript)
+      setSpeech(result)
       setSpeechNote(null)
+      onResult?.({ score: result.score, heard: result.heard })
       return
     }
 
     setSpeech(null)
     const error = speechErrorRef.current
+    onResult?.({
+      score: null,
+      reason: !recognitionStartedRef.current
+        ? 'unavailable'
+        : error
+          ? 'error'
+          : 'no-speech',
+    })
     if (error === 'not-allowed' || error === 'service-not-allowed') {
       setSpeechNote(
         'Speech check needs microphone permission. Your recording still works.',
@@ -213,6 +236,14 @@ export default function RecordButton({ text }: { text: string }) {
     }
   }
 
+  function selfCheck() {
+    setSpeech(null)
+    setSpeechNote('Self-check saved - nice work saying it aloud.')
+    onResult?.({ score: null, reason: 'self-check' })
+  }
+
+  const speechSupported = Boolean(getSpeechRecognition())
+
   return (
     <span className="record-button">
       {state === 'recording' ? (
@@ -266,6 +297,18 @@ export default function RecordButton({ text }: { text: string }) {
       {state === 'unsupported' && (
         <span role="status">Recording is not available on this device.</span>
       )}
+      <button
+        type="button"
+        className="btn btn--outline record-button__self-check"
+        onClick={selfCheck}
+      >
+        I said it aloud
+      </button>
+      <span className="record-button__fallback-note">
+        {speechSupported
+          ? 'Use this if the speech check does not work.'
+          : 'Browser speech unavailable - check yourself.'}
+      </span>
     </span>
   )
 }

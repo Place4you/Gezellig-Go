@@ -90,6 +90,15 @@ export function scoreSpeech(target: string, transcript: string): SpeechScore {
   }
 }
 
+/**
+ * Pass rule for one phrase: strictly more than 6 out of 10.
+ * Scores are whole numbers (0-10), so 7, 8, 9 and 10 pass; 6 does not.
+ * This is the single place the threshold lives.
+ */
+export function speechPasses(score: number): boolean {
+  return Number.isFinite(score) && score > 6
+}
+
 function buildTip({
   score,
   matchedWords,

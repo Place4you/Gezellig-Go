@@ -5,6 +5,10 @@ import { guestProfileId } from './progress'
  * "user:<id>". It selects which local progress key the app reads.
  */
 export const profileStorageKey = 'gezellig.profile.v1'
+/** First-visit choice: "guest" or "account". Absent means show the entry gate. */
+export const entryStorageKey = 'gezellig.entry.v1'
+
+export type EntryChoice = 'guest' | 'account'
 
 export function userProfileId(userId: string): string {
   return `user:${userId}`
@@ -53,4 +57,35 @@ export function setActiveProfileId(
   } catch {
     // Blocked storage only costs profile persistence, not the app.
   }
+}
+
+export function getEntryChoice(storage?: Storage): EntryChoice | null {
+  const store = storage ?? safeStorage()
+  if (!store) return null
+  try {
+    const raw = store.getItem(entryStorageKey)
+    return raw === 'guest' || raw === 'account' ? raw : null
+  } catch {
+    return null
+  }
+}
+
+export function setEntryChoice(choice: EntryChoice, storage?: Storage): void {
+  const store = storage ?? safeStorage()
+  if (!store) return
+  try {
+    store.setItem(entryStorageKey, choice)
+  } catch {
+    // Blocked storage just means the prompt can appear again.
+  }
+}
+
+/**
+ * First visit means: no signed-in profile and no earlier guest/account choice.
+ */
+export function needsEntryGate(storage?: Storage): boolean {
+  return (
+    getActiveProfileId(storage) === guestProfileId &&
+    getEntryChoice(storage) === null
+  )
 }

@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { z } from 'zod'
-import { itemSchema, type Item } from '../src/content/schema.ts'
+import {
+  moduleFileSchema,
+  type ModuleFile,
+} from '../src/content/schema.ts'
 import {
   applyReviewRows,
   itemsToReviewCsv,
@@ -12,7 +14,7 @@ import {
 //   node scripts/review-sheet.ts export [--out review.csv]
 //   node scripts/review-sheet.ts import --file review.csv --reviewer "Name" [--write]
 
-const contentDir = 'src/content'
+const contentDir = 'content/modules'
 const args = process.argv.slice(2)
 const command = args[0]
 
@@ -30,18 +32,17 @@ function listJsonFiles(dir: string): string[] {
   })
 }
 
-function readItemFiles(): { path: string; items: Item[] }[] {
-  const itemFileSchema = z.array(itemSchema)
-  return listJsonFiles(contentDir)
-    .filter((path) => path.endsWith('items.json'))
-    .map((path) => ({
-      path,
-      items: itemFileSchema.parse(JSON.parse(readFileSync(path, 'utf8'))),
-    }))
+function readModuleFiles(): { path: string; module: ModuleFile }[] {
+  return listJsonFiles(contentDir).map((path) => ({
+    path,
+    module: moduleFileSchema.parse(JSON.parse(readFileSync(path, 'utf8'))),
+  }))
 }
 
 if (command === 'export') {
-  const csv = itemsToReviewCsv(readItemFiles().flatMap((file) => file.items))
+  const csv = itemsToReviewCsv(
+    readModuleFiles().flatMap((file) => file.module.items),
+  )
   const out = flag('--out')
   if (out) {
     writeFileSync(out, csv)
@@ -60,9 +61,9 @@ if (command === 'export') {
   }
 
   const parsed = parseReviewCsv(readFileSync(file, 'utf8'))
-  const itemFiles = readItemFiles()
+  const moduleFiles = readModuleFiles()
   const result = applyReviewRows(
-    itemFiles.flatMap((itemFile) => itemFile.items),
+    moduleFiles.flatMap((moduleFile) => moduleFile.module.items),
     parsed.rows,
     reviewer,
   )
@@ -75,10 +76,14 @@ if (command === 'export') {
   }
 
   if (write) {
-    for (const itemFile of itemFiles) {
-      const ids = new Set(itemFile.items.map((item) => item.id))
+    for (const moduleFile of moduleFiles) {
+      const ids = new Set(moduleFile.module.items.map((item) => item.id))
       const updated = result.items.filter((item) => ids.has(item.id))
-      writeFileSync(itemFile.path, JSON.stringify(updated, null, 2) + '\n')
+      writeFileSync(
+        moduleFile.path,
+        JSON.stringify({ ...moduleFile.module, items: updated }, null, 2) +
+          '\n',
+      )
     }
     console.log(`Marked ${result.approvedIds.length} item(s) as reviewed.`)
   } else {

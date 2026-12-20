@@ -8,6 +8,7 @@ import {
   saveProgress,
 } from '../src/lib/progress'
 import { boxIntervalsInDays } from '../src/lib/review'
+import { openBoss } from './lesson-helpers'
 
 const day = 24 * 60 * 60 * 1000
 const lesson = getLesson('m3-l1')
@@ -59,6 +60,7 @@ describe('Review enrollment on lesson completion', () => {
   it('enrolls every phrase of the lesson after a successful boss fight', () => {
     window.location.hash = '#/lesson/m3-l1'
     render(<App />)
+    openBoss()
     const before = Date.now()
     passBoss()
     const after = Date.now()
@@ -81,6 +83,7 @@ describe('Review enrollment on lesson completion', () => {
   it('does not enroll phrases when the boss fight fails', () => {
     window.location.hash = '#/lesson/m3-l1'
     const { container } = render(<App />)
+    openBoss()
     const firstEnglish = englishFor(bossNodes[0].itemId)
     clickWrong(container, firstEnglish)
     clickWrong(container, firstEnglish)
@@ -92,6 +95,7 @@ describe('Review enrollment on lesson completion', () => {
   it('does not enroll phrases when the boss fight is unfinished', () => {
     window.location.hash = '#/lesson/m3-l1'
     render(<App />)
+    openBoss()
     fireEvent.click(
       boss().getByRole('button', {
         name: englishFor(bossNodes[0].itemId),
@@ -106,6 +110,7 @@ describe('Review enrollment on lesson completion', () => {
   it('does not reset schedules when the same lesson is completed again', () => {
     window.location.hash = '#/lesson/m3-l1'
     const first = render(<App />)
+    openBoss()
     passBoss()
 
     const scheduled = {
@@ -124,6 +129,7 @@ describe('Review enrollment on lesson completion', () => {
 
     window.location.hash = '#/lesson/m3-l1'
     render(<App />)
+    openBoss()
     passBoss()
 
     const saved = loadProgress()
@@ -147,6 +153,7 @@ describe('Review enrollment on lesson completion', () => {
     })
     window.location.hash = '#/lesson/m3-l1'
     render(<App />)
+    openBoss()
     passBoss()
 
     const saved = loadProgress()
@@ -159,6 +166,7 @@ describe('Review enrollment on lesson completion', () => {
     vi.setSystemTime(new Date('2026-12-17T09:00:00.000Z'))
     window.location.hash = '#/lesson/m3-l1'
     const lessonView = render(<App />)
+    openBoss()
     passBoss()
     lessonView.unmount()
 

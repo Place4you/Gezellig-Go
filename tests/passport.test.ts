@@ -12,6 +12,7 @@ const lesson = (id: string, moduleId = 'module-3'): Lesson => ({
   id,
   moduleId,
   mission: 'mission',
+  scene: 'scene',
   itemIds: ['x'],
   drills: [{ id: 'd', type: 'listen', itemIds: ['x'] }],
   boss: { nodes: [{ id: 'n', itemId: 'x' }], passRule: 'rule' },

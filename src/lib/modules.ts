@@ -1,3 +1,5 @@
+import { moduleFiles } from './content'
+
 export type ModuleMeta = {
   number: number
   /** Short name shown on the passport, e.g. "Supermarket Master". */
@@ -6,16 +8,15 @@ export type ModuleMeta = {
   theme: string
 }
 
-const moduleMeta: Record<string, ModuleMeta> = {
-  'module-3': {
-    number: 3,
-    title: 'Supermarket Master',
-    theme: 'At the Supermarket',
-  },
-}
-
+/** Metadata comes from the module JSON, so new modules need no code change. */
 export function getModuleMeta(moduleId: string): ModuleMeta {
-  return moduleMeta[moduleId] ?? { number: 0, title: moduleId, theme: moduleId }
+  const moduleFile = moduleFiles.find((entry) => entry.id === moduleId)
+  if (!moduleFile) return { number: 0, title: moduleId, theme: moduleId }
+  return {
+    number: moduleFile.number,
+    title: moduleFile.title,
+    theme: moduleFile.theme,
+  }
 }
 
 export type ModuleCompletion = {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type TouchEvent } from 'react'
+import { useRef, useState, type TouchEvent } from 'react'
 import DraftNotice from '../../components/DraftNotice'
 import PhraseCard from '../../components/PhraseCard'
 import { ArrowRightIcon, StarIcon } from '../../components/icons'
@@ -21,62 +21,19 @@ const steps = [
 
 const swipeThresholdPx = 50
 
-function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(
-    () =>
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia(query).matches,
-  )
-
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return
-    const list = window.matchMedia(query)
-    const update = () => setMatches(list.matches)
-    update()
-    list.addEventListener('change', update)
-    return () => list.removeEventListener('change', update)
-  }, [query])
-
-  return matches
-}
-
 export default function LessonPage({ lessonId }: { lessonId: string }) {
   const lesson = getLesson(lessonId)
   const [progress, setProgress] = useState(() =>
     loadProgress(undefined, getActiveProfileId()),
   )
-  const [activeStep, setActiveStep] = useState(1)
-  const [cardIndex, setCardIndex] = useState(0)
-  // Mobile-only stepped flow. Desktop keeps the full scrollable lesson.
   const [stageIndex, setStageIndex] = useState(0)
+  const [cardIndex, setCardIndex] = useState(0)
   const [sceneStarted, setSceneStarted] = useState(false)
   const [answeredDrills, setAnsweredDrills] = useState<Set<string>>(
     () => new Set(),
   )
+  const [passedCards, setPassedCards] = useState<Set<string>>(() => new Set())
   const touchStartX = useRef<number | null>(null)
-  const isMobileDeck = useMediaQuery('(max-width: 600px)')
-
-  useEffect(() => {
-    if (isMobileDeck) return
-    if (typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-        const first = visible[0]
-        if (!first) return
-        const index = steps.findIndex((step) => step.id === first.target.id)
-        if (index !== -1) setActiveStep(index)
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    )
-    for (const step of steps) {
-      const element = document.getElementById(step.id)
-      if (element) observer.observe(element)
-    }
-    return () => observer.disconnect()
-  }, [lessonId, isMobileDeck])
 
   if (!lesson) {
     return (
@@ -102,9 +59,11 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
   )
   const moduleStats = moduleProgress(progress.completedLessons, moduleLessons)
   const currentItem = items[cardIndex]
+  const currentPassed = currentItem ? passedCards.has(currentItem.id) : false
 
-  // Stage completion drives the mobile gating: Scene -> Phrases -> Practice -> Boss.
-  const phrasesDone = items.length === 0 || cardIndex >= items.length - 1
+  // Strict order: Scene -> Phrases -> Practice -> Boss Fight.
+  const phrasesDone =
+    items.length === 0 || items.every((item) => passedCards.has(item.id))
   const practiceDone = answeredDrills.size >= lesson.drills.length
   const stageComplete = [sceneStarted, phrasesDone, practiceDone, isComplete]
   let maxUnlockedStage = 0
@@ -112,7 +71,6 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
     if (!stageComplete[index]) break
     maxUnlockedStage = Math.min(index + 1, steps.length - 1)
   }
-  const currentStepIndex = isMobileDeck ? stageIndex : activeStep
 
   function handleBossPassed() {
     // One object, one save: completion + stamps + first review enrollment.
@@ -130,20 +88,17 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
     void syncInBackground()
   }
 
-  function goToStep(index: number, id: string) {
-    setActiveStep(index)
-    const element = document.getElementById(id)
-    if (!element) return
-    const reduce =
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-    element.scrollIntoView?.({
-      behavior: reduce ? 'auto' : 'smooth',
-      block: 'start',
-    })
+  function goToCard(next: number) {
+    const clamped = Math.max(0, Math.min(next, items.length - 1))
+    // Forward only when the current phrase was passed.
+    if (clamped > cardIndex && !currentPassed) return
+    setCardIndex(clamped)
   }
 
-  function goToCard(next: number) {
-    setCardIndex(Math.max(0, Math.min(next, items.length - 1)))
+  function markCardPassed(itemId: string) {
+    setPassedCards((current) =>
+      current.has(itemId) ? current : new Set(current).add(itemId),
+    )
   }
 
   function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
@@ -168,22 +123,24 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
     <header className="lesson-header lesson-stage" id="scene">
       <p className="lesson-header__label">Mission</p>
       <h2>{lesson.mission}</h2>
+      <section className="scene-card" aria-label="Situation">
+        <h3>Situation</h3>
+        <p>{lesson.scene}</p>
+      </section>
       <p className="stage-note">
         {items.length} phrases, {lesson.drills.length} drills and one boss
         fight. Take your time.
       </p>
-      {isMobileDeck && (
-        <button
-          type="button"
-          className="btn btn--primary stage-start"
-          onClick={() => {
-            setSceneStarted(true)
-            setStageIndex(1)
-          }}
-        >
-          Start phrases
-        </button>
-      )}
+      <button
+        type="button"
+        className="btn btn--primary stage-start"
+        onClick={() => {
+          setSceneStarted(true)
+          setStageIndex(1)
+        }}
+      >
+        Start phrases
+      </button>
     </header>
   )
 
@@ -197,7 +154,7 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
         Phrases
       </h3>
       <p className="stage-note">
-        Tap Slow if it feels fast - there is no rush.
+        Tap Slow if it feels fast. Say each phrase aloud to unlock the next one.
       </p>
 
       <details className="sound-tip">
@@ -252,12 +209,24 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
                   }}
                 />
               </div>
+              <p className="phrase-deck__stars" role="status">
+                <span aria-hidden="true">
+                  {'★'.repeat(passedCards.size)}
+                  {'☆'.repeat(Math.max(items.length - passedCards.size, 0))}
+                </span>{' '}
+                {passedCards.size}/{items.length} passed
+              </p>
               <p className="phrase-deck__hint">
                 Swipe or use Previous / Next - one phrase at a time.
               </p>
             </div>
             <ol className="phrase-list" aria-label="Phrases">
-              <PhraseCard key={currentItem.id} item={currentItem} />
+              <PhraseCard
+                key={currentItem.id}
+                item={currentItem}
+                passed={currentPassed}
+                onPassed={() => markCardPassed(currentItem.id)}
+              />
             </ol>
             <div className="phrase-deck__controls">
               <button
@@ -272,7 +241,7 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
                 type="button"
                 className="btn btn--primary"
                 onClick={() => goToCard(cardIndex + 1)}
-                disabled={cardIndex >= items.length - 1}
+                disabled={!currentPassed || cardIndex >= items.length - 1}
               >
                 Next
               </button>
@@ -354,28 +323,22 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
       <nav className="lesson-steps" aria-label="Lesson steps">
         <ol>
           {steps.map((step, index) => {
-            const locked = isMobileDeck && index > maxUnlockedStage
+            const locked = index > maxUnlockedStage
             return (
               <li key={step.id}>
                 <button
                   type="button"
                   className={
-                    index === currentStepIndex
+                    index === stageIndex
                       ? 'is-current'
-                      : index < currentStepIndex
+                      : index < stageIndex
                         ? 'is-passed'
                         : undefined
                   }
-                  aria-current={
-                    index === currentStepIndex ? 'step' : undefined
-                  }
+                  aria-current={index === stageIndex ? 'step' : undefined}
                   disabled={locked}
                   onClick={() => {
-                    if (isMobileDeck) {
-                      if (!locked) setStageIndex(index)
-                    } else {
-                      goToStep(index, step.id)
-                    }
+                    if (!locked) setStageIndex(index)
                   }}
                 >
                   <span className="lesson-steps__num" aria-hidden="true">
@@ -411,41 +374,30 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
 
       <DraftNotice />
 
-      {isMobileDeck ? (
-        <>
-          <p className="stage-indicator" aria-live="polite">
-            Step {stageIndex + 1} of {steps.length} · {steps[stageIndex].label}
-          </p>
-          {stages[stageIndex]}
-          <div className="stage-nav">
-            <button
-              type="button"
-              className="btn btn--outline"
-              onClick={() => setStageIndex(Math.max(stageIndex - 1, 0))}
-              disabled={stageIndex === 0}
-            >
-              Previous stage
-            </button>
-            {stageIndex < steps.length - 1 && (
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => setStageIndex(stageIndex + 1)}
-                disabled={!stageComplete[stageIndex]}
-              >
-                Next stage
-              </button>
-            )}
-          </div>
-        </>
-      ) : (
-        <>
-          {sceneStage}
-          {phrasesStage}
-          {practiceStage}
-          {bossStage}
-        </>
-      )}
+      <p className="stage-indicator" aria-live="polite">
+        Step {stageIndex + 1} of {steps.length} · {steps[stageIndex].label}
+      </p>
+      {stages[stageIndex]}
+      <div className="stage-nav">
+        <button
+          type="button"
+          className="btn btn--outline"
+          onClick={() => setStageIndex(Math.max(stageIndex - 1, 0))}
+          disabled={stageIndex === 0}
+        >
+          Previous stage
+        </button>
+        {stageIndex < steps.length - 1 && (
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => setStageIndex(stageIndex + 1)}
+            disabled={!stageComplete[stageIndex]}
+          >
+            Next stage
+          </button>
+        )}
+      </div>
     </article>
   )
 }
