@@ -1,6 +1,6 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 4
-Last done: QA fixes + review enrollment (GG-REVIEW-001)
+Last done: T44 pre-deploy verification (local checks and dist assets)
 Next: T44 public deploy check on a phone; GATE 2/3
 Blocked: T14 audio, T13 native review
 
@@ -11,11 +11,18 @@ Blocked: T14 audio, T13 native review
 - GATE 1: listen to all audio (needs T14 first).
 - GATE 2: play lesson 1 on a real phone.
 - GATE 3: finish the whole module on a phone.
-- T44: deploy to Netlify and check the public link on a phone. Netlify builds from the repo, so it needs a push (autopilot never pushes); the site also needs redeploying after the root-base fix.
+- T44: check the public Netlify link on a phone. The root-base fix (b44e393) is already on origin/main; confirm Netlify deployed the current main (or trigger a redeploy in Netlify) and walk the phone checklist below.
 
 ## Open questions
 - Which licence? (T04)
 - Module 3 Dutch wording and pronunciation tips need native review (T13).
+
+## Phone test checklist (T44, GATE 2/3)
+- [ ] GATE 2: home, lesson 1, drills, boss fight and passport stamp on a real phone.
+- [ ] GATE 3: finish all 4 Module 3 lessons on a phone.
+- [ ] iOS: normal and slow audio play; mic record/replay works; the speech check scores or shows its unsupported message (never blocks playback).
+- [ ] Offline: load once, switch to airplane mode, reopen home, a lesson and the emergency sheet.
+- [ ] Optional: add to home screen (PWA icon and splash).
 
 ## Log
 Format: date | task | what changed | verified how | not verified
@@ -55,3 +62,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-17 | Brand | Enlarged the header logo (clamp 3rem-3.75rem, max-width 100%) and added a 64px PNG favicon (public/favicon.png) referenced in index.html alongside the 32px icon and apple-touch-icon | npm run check passed (119 tests; PWA precaches 71 entries); npm run test:e2e 2 passed; audit overflow tests at 360/390/768/1440 passed | real-device visual check not done
 2026-12-17 | Brand | Replaced the header logo with the owner's logo-hd.png and regenerated favicon-32.png and apple-touch-icon.png from the new 512px favicon.png; dropped the heavy favicon.png link and excluded it from the PWA precache; deleted the old generated logo.png | npm run check passed; npm run test:e2e 2 passed; overflow checks at 360/390/768/1440 passed | real-device visual check not done
 2026-12-17 | Speech fix | 'No Dutch speech was heard' was a race: the final SpeechRecognition result arrives after stop() while MediaRecorder onstop finalized immediately, and only final results were kept. Finalization now waits for recognition onend (1.5s fallback), interim transcripts are used when no final arrives, and no-speech/audio-capture/network/not-allowed/aborted/language/nomatch each get their own message; playback never depends on recognition | npm run check passed (24 files, 125 tests), incl. late-final, interim, empty-result and error-state tests | real Dutch microphone input and browser recognition remain manual
+2026-12-20 | T44 (verify) | Pre-deploy verification only, no commit or push: full check + e2e green; dist assets confirmed (PNG favicons, PWA manifest with all 6 icons resolving, 50 Module 3 mp3s); working tree clean, main up to date with origin/main | `npm run check`: 24 files, 125 tests, build precaches 70 entries; `npm run test:e2e`: 2 passed; `git status` clean | public Netlify link, phone, iOS audio and airplane mode not tested (GATE 2/3); one earlier `npm run check` exited 1 in the PWA step with no error text and did not reproduce on two re-runs
