@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 describe('LessonPage', () => {
-  it('shows the mission hook and one card per lesson item', () => {
+  it('shows one phrase card at a time with a counter and stepping', () => {
     window.location.hash = '#/lesson/m3-l1'
     render(<App />)
     expect(
@@ -19,17 +19,28 @@ describe('LessonPage', () => {
         name: 'Find what you need in the supermarket.',
       }),
     ).toBeInTheDocument()
+    expect(screen.getByText('Card 1 of 6')).toBeInTheDocument()
     const phrases = within(screen.getByRole('list', { name: 'Phrases' }))
-    expect(phrases.getAllByRole('listitem')).toHaveLength(6)
+    expect(phrases.getAllByRole('listitem')).toHaveLength(1)
     expect(
       phrases.getByText('Excuseer, waar vind ik de melk?'),
     ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByText('Card 2 of 6')).toBeInTheDocument()
+    expect(
+      phrases.queryByText('Excuseer, waar vind ik de melk?'),
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
+    expect(screen.getByText('Card 1 of 6')).toBeInTheDocument()
   })
 
-  it('shows a draft badge in development for draft items', () => {
+  it('shows a draft badge in development for the visible draft card', () => {
     window.location.hash = '#/lesson/m3-l1'
     render(<App />)
-    expect(screen.getAllByText('draft')).toHaveLength(6)
+    expect(screen.getAllByText('draft')).toHaveLength(1)
   })
 
   it('shows the not-found state for an unknown lesson', () => {
@@ -68,7 +79,7 @@ describe('LessonPage', () => {
       screen.getByText('Lesson complete. Your stamp is in the passport.'),
     ).toBeInTheDocument()
     const saved = JSON.parse(
-      window.localStorage.getItem('gezellig-go-progress') ?? '{}',
+      window.localStorage.getItem('gezellig.progress.v1:guest') ?? '{}',
     )
     expect(saved.completedLessons).toContain('m3-l1')
     expect(saved.stamps).toContain('lesson:m3-l1')

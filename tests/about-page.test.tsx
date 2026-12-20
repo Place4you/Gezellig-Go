@@ -14,7 +14,14 @@ describe('AboutPage', () => {
     expect(
       screen.getByRole('heading', { name: 'About Gezellig Go' }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/No accounts, no tracking/)).toBeInTheDocument()
+    expect(screen.getByText(/No tracking, no ads/)).toBeInTheDocument()
+    expect(screen.getByText(/syncs over HTTPS/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/speech service may process your audio outside this device/),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/Voice recordings never leave your device/),
+    ).toBeInTheDocument()
     expect(screen.getByText(/not medical or legal advice/)).toBeInTheDocument()
     expect(screen.getByText(/call 112/)).toBeInTheDocument()
   })

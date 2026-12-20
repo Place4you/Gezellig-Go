@@ -4,3 +4,15 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# One function serves the whole API. `splat` keeps the route readable
+# (/api/auth/login -> auth/login) even after the rewrite.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api?splat=:splat"
+  status = 200
+  force = true

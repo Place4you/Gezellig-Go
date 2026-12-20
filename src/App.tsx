@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useHashRoute } from './lib/hash-router'
 import HomePage from './components/HomePage'
 import AboutPage from './components/AboutPage'
@@ -11,6 +12,8 @@ import LessonPage from './features/lesson/LessonPage'
 import ReviewPage from './features/review/ReviewPage'
 import PassportPage from './features/passport/PassportPage'
 import EmergencyPage from './features/emergency/EmergencyPage'
+import ProfilePage from './features/profile/ProfilePage'
+import { flushProgressOnHide, hydrateProgress } from './lib/sync'
 
 const navItems = [
   { href: '/', label: 'Home', Icon: HomeIcon },
@@ -37,7 +40,7 @@ function CurrentPage({ segments }: { segments: string[] }) {
     case undefined:
       return <HomePage />
     case 'lesson':
-      return param ? <LessonPage lessonId={param} /> : <NotFoundPage />
+      return param ? <LessonPage key={param} lessonId={param} /> : <NotFoundPage />
     case 'review':
       return <ReviewPage />
     case 'passport':
@@ -46,25 +49,46 @@ function CurrentPage({ segments }: { segments: string[] }) {
       return <EmergencyPage />
     case 'about':
       return <AboutPage />
+    case 'profile':
+      return <ProfilePage />
     default:
       return <NotFoundPage />
   }
 }
 
+/** Restores an optional session once, and flushes unsynced progress on hide. */
+function useSessionLifecycle() {
+  useEffect(() => {
+    void hydrateProgress()
+    const flush = () => {
+      flushProgressOnHide()
+    }
+    window.addEventListener('pagehide', flush)
+    window.addEventListener('beforeunload', flush)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      window.removeEventListener('beforeunload', flush)
+    }
+  }, [])
+}
+
 export default function App() {
   const route = useHashRoute()
+  useSessionLifecycle()
 
   return (
     <div className="app">
       <header className="app-header">
         <h1>
-          <img
-            className="app-header__logo"
-            src={`${import.meta.env.BASE_URL}logo-hd.png`}
-            alt="Gezellig Go"
-            width={320}
-            height={118}
-          />
+          <a className="app-header__home" href="#/" aria-label="Gezellig Go">
+            <img
+              className="app-header__logo"
+              src={`${import.meta.env.BASE_URL}logo-hd.png`}
+              alt="Gezellig Go"
+              width={320}
+              height={118}
+            />
+          </a>
         </h1>
       </header>
       <main>

@@ -2,7 +2,9 @@ import { useState } from 'react'
 import AudioButton from '../../components/AudioButton'
 import { getItems } from '../../lib/content'
 import { loadProgress, saveProgress, type Progress } from '../../lib/progress'
+import { getActiveProfileId } from '../../lib/profile'
 import { reviewQueue, scheduleItem } from '../../lib/review'
+import { syncInBackground } from '../../lib/sync'
 
 type Session = {
   progress: Progress
@@ -29,7 +31,7 @@ function startSession(progress: Progress): Session {
 
 export default function ReviewPage() {
   const [session, setSession] = useState<Session>(() =>
-    startSession(loadProgress()),
+    startSession(loadProgress(undefined, getActiveProfileId())),
   )
 
   const currentId = session.ids[session.index]
@@ -49,7 +51,12 @@ export default function ReviewPage() {
       correct,
       new Date(),
     )
-    const saved = saveProgress(progress)
+    const saved = saveProgress(
+      progress,
+      undefined,
+      getActiveProfileId(),
+    )
+    if (session.index + 1 >= total) void syncInBackground()
     setSession({
       progress,
       ids: session.ids,

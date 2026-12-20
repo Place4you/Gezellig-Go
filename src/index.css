@@ -43,6 +43,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Sticky lesson step bar clearance for anchor jumps. */
+  scroll-padding-top: 5.5rem;
 }
 
 body {
@@ -112,6 +114,7 @@ a {
   max-width: var(--container);
   margin: 0 auto;
   padding: 1.25rem var(--space) 0.25rem;
+  text-align: center;
 }
 
 .app-header h1 {
@@ -119,12 +122,22 @@ a {
   font-size: clamp(1.6rem, 6vw, 2.1rem);
   letter-spacing: -0.02em;
   color: var(--color-heading);
+  line-height: 0;
+}
+
+.app-header__home {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
 }
 
 .app-header__logo {
   display: block;
-  height: clamp(3rem, 9vw, 3.75rem);
-  width: auto;
+  width: min(18rem, 100%);
+  height: auto;
   max-width: 100%;
 }
 
@@ -750,6 +763,31 @@ main {
   scroll-margin-top: 5rem;
 }
 
+.lesson-module-progress {
+  margin: 0 0 1.25rem;
+}
+
+.module-progress {
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+
+.module-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-sage);
+  transition: width 0.3s ease;
+}
+
+.module-progress__text {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
 .stage-note {
   margin: 0 0 0.85rem;
   font-size: 0.85rem;
@@ -839,7 +877,6 @@ main {
   border: 3px solid var(--color-sage);
   background: var(--color-surface);
   color: var(--color-sage-strong);
-  animation: stamp-in 0.45s ease-out;
 }
 
 .lesson-complete-card__stamp .icon {
@@ -882,6 +919,45 @@ main {
   padding: 0;
   display: grid;
   gap: 1rem;
+}
+
+.phrase-deck__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.phrase-deck__counter {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
+}
+
+.phrase-deck__hint {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.phrase-deck__controls {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+
+.phrase-deck__controls .btn {
+  flex: 1;
+  min-height: 44px;
+}
+
+.phrase-deck__controls .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .phrase-card {
@@ -1570,6 +1646,97 @@ main {
   max-width: 36rem;
 }
 
+/* Profile / sync */
+.profile {
+  max-width: 36rem;
+}
+
+.sync-badge {
+  display: inline-block;
+  margin: 0 0 1rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.profile-card,
+.profile-auth {
+  padding: 1.1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.profile-card__email {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+.profile-card__actions,
+.profile-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.profile-card__actions .btn,
+.profile-form__actions .btn {
+  min-height: 44px;
+}
+
+.profile-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.profile-form__field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.profile-form__field input {
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font: inherit;
+  color: var(--color-text);
+}
+
+.profile-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+}
+
+.profile-message,
+.profile-error {
+  margin-top: 0.9rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
+
+.profile-message {
+  background: var(--color-sage-soft);
+  color: var(--color-sage-strong);
+}
+
+.profile-error {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
 .friendly-state {
   display: grid;
   justify-items: start;
@@ -1607,6 +1774,28 @@ main {
 
   .module-card {
     padding: 1.25rem;
+  }
+}
+
+/* Motion is opt-in: every animation runs only when the user allows it. */
+@media (prefers-reduced-motion: no-preference) {
+  .phrase-card {
+    animation: card-in 0.22s ease-out;
+  }
+
+  .lesson-complete-card__stamp {
+    animation: stamp-in 0.45s ease-out;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateX(0.6rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

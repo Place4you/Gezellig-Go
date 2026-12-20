@@ -1,7 +1,7 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 4
-Last done: T44 pre-deploy verification (local checks and dist assets)
-Next: T44 public deploy check on a phone; GATE 2/3
+Last done: Z2H upgrade (lesson deck, header/favicon, optional account sync)
+Next: phone checks (GATE 2/3) and a live-DB sync check; T44 public deploy
 Blocked: T14 audio, T13 native review
 
 ## Waiting for owner
@@ -12,10 +12,13 @@ Blocked: T14 audio, T13 native review
 - GATE 2: play lesson 1 on a real phone.
 - GATE 3: finish the whole module on a phone.
 - T44: check the public Netlify link on a phone. The root-base fix (b44e393) is already on origin/main; confirm Netlify deployed the current main (or trigger a redeploy in Netlify) and walk the phone checklist below.
+- Sync setup (optional): connect Netlify DB, run `db/schema.sql`, and set `SESSION_SECRET` in Netlify. Without them the app stays local-only and the API answers 503.
 
 ## Open questions
 - Which licence? (T04)
 - Module 3 Dutch wording and pronunciation tips need native review (T13).
+- Live DB/auth sync is unverified: no Netlify DB or SESSION_SECRET in this environment. The functions were reviewed but never run against Postgres.
+- Voice licence for the edge-tts audio still needs owner review.
 
 ## Phone test checklist (T44, GATE 2/3)
 - [ ] GATE 2: home, lesson 1, drills, boss fight and passport stamp on a real phone.
@@ -63,3 +66,6 @@ Format: date | task | what changed | verified how | not verified
 2026-12-17 | Brand | Replaced the header logo with the owner's logo-hd.png and regenerated favicon-32.png and apple-touch-icon.png from the new 512px favicon.png; dropped the heavy favicon.png link and excluded it from the PWA precache; deleted the old generated logo.png | npm run check passed; npm run test:e2e 2 passed; overflow checks at 360/390/768/1440 passed | real-device visual check not done
 2026-12-17 | Speech fix | 'No Dutch speech was heard' was a race: the final SpeechRecognition result arrives after stop() while MediaRecorder onstop finalized immediately, and only final results were kept. Finalization now waits for recognition onend (1.5s fallback), interim transcripts are used when no final arrives, and no-speech/audio-capture/network/not-allowed/aborted/language/nomatch each get their own message; playback never depends on recognition | npm run check passed (24 files, 125 tests), incl. late-final, interim, empty-result and error-state tests | real Dutch microphone input and browser recognition remain manual
 2026-12-20 | T44 (verify) | Pre-deploy verification only, no commit or push: full check + e2e green; dist assets confirmed (PNG favicons, PWA manifest with all 6 icons resolving, 50 Module 3 mp3s); working tree clean, main up to date with origin/main | `npm run check`: 24 files, 125 tests, build precaches 70 entries; `npm run test:e2e`: 2 passed; `git status` clean | public Netlify link, phone, iOS audio and airplane mode not tested (GATE 2/3); one earlier `npm run check` exited 1 in the PWA step with no error text and did not reproduce on two re-runs
+2026-12-20 | Z2H upgrade | Docs first: DECISIONS records optional Netlify DB sync, scrypt + signed HttpOnly cookie auth and namespaced storage; CHECKS and ARCHITECTURE state sync-only network use, local-only recordings, offline 112; About discloses accounts, speech recognition and audio credits | documentation only | live DB behavior not checked
+2026-12-20 | Z2H upgrade | Header logo centered in a Home link; favicon-32.png now has transparent corners and apple-touch-icon.png is full-bleed orange (no white corners); lesson phrases are a one-card deck with counter and Previous/Next; module progress bar; card/stamp motion only under prefers-reduced-motion: no-preference; scroll-padding for the sticky step bar | `npm run check`; overflow audit at 360/390/768/1440; icon corner pixels inspected | real phone not tested (GATE 2/3)
+2026-12-20 | Z2H upgrade | Optional accounts/sync: profile-namespaced localStorage with legacy migration; sync merge by newest updatedAt; dirty flag, logout flush-before-clear, pagehide beacon; Netlify Function API (signup/login/logout/me/progress) with scrypt, signed session cookie, Zod payload, parameterized SQL, rate limits; db/schema.sql; Profile page with local-only fallbacks; `pg` added (free, MIT) | `npm run check`: 27 files, 151 tests; `npm run test:e2e`: 2 passed; full audit suite 64 passed | live Postgres/auth, real cookie behavior and phone sync are unverified (no DB credentials here); functions are linted but outside the tsc project

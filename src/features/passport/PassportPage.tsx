@@ -6,10 +6,11 @@ import {
   moduleStampId,
 } from '../../lib/passport'
 import { loadProgress } from '../../lib/progress'
+import { getActiveProfileId } from '../../lib/profile'
 import { StarIcon } from '../../components/icons'
 
 export default function PassportPage() {
-  const progress = loadProgress()
+  const progress = loadProgress(undefined, getActiveProfileId())
   const earned = new Set(earnedStampIds(progress, lessons))
   const moduleIds = [...new Set(lessons.map((lesson) => lesson.moduleId))]
 

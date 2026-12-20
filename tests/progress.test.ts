@@ -4,11 +4,15 @@ import {
   defaultProgress,
   exportProgress,
   importProgress,
+  legacyProgressStorageKey,
   loadProgress,
+  loadProgressMeta,
   progressBackupKey,
+  progressMetaKeyFor,
   progressStorageKey,
   recordMistake,
   saveProgress,
+  saveProgressMeta,
 } from '../src/lib/progress'
 
 class MemoryStorage implements Storage {
@@ -121,5 +125,73 @@ describe('progress storage', () => {
     progress = recordMistake(progress, 'm3-waar-1')
     expect(progress.completedLessons).toEqual(['m3-l1'])
     expect(progress.mistakes).toEqual(['m3-waar-1'])
+  })
+})
+
+describe('profile namespacing', () => {
+  it('keeps guest and signed-in progress apart', () => {
+    const storage = new MemoryStorage()
+    saveProgress(
+      { ...defaultProgress(), completedLessons: ['guest-lesson'] },
+      storage,
+      'guest',
+    )
+    saveProgress(
+      { ...defaultProgress(), completedLessons: ['user-lesson'] },
+      storage,
+      'user:u1',
+    )
+    expect(loadProgress(storage, 'guest').completedLessons).toEqual([
+      'guest-lesson',
+    ])
+    expect(loadProgress(storage, 'user:u1').completedLessons).toEqual([
+      'user-lesson',
+    ])
+    // Only signed-in profiles carry sync metadata.
+    expect(storage.getItem(progressMetaKeyFor('user:u1'))).not.toBeNull()
+    expect(storage.getItem(progressMetaKeyFor('guest'))).toBeNull()
+  })
+
+  it('migrates the legacy key into guest exactly once', () => {
+    const storage = new MemoryStorage()
+    const progress = completeLesson(defaultProgress(), 'm3-l1')
+    storage.setItem(legacyProgressStorageKey, JSON.stringify(progress))
+
+    expect(loadProgress(storage)).toEqual(progress)
+    expect(storage.getItem(legacyProgressStorageKey)).toBeNull()
+    expect(storage.getItem(progressStorageKey)).toBe(JSON.stringify(progress))
+  })
+
+  it('backs up corrupt legacy data instead of losing it', () => {
+    const storage = new MemoryStorage()
+    storage.setItem(legacyProgressStorageKey, '{nope')
+
+    expect(loadProgress(storage)).toEqual(defaultProgress())
+    expect(storage.getItem(progressBackupKey)).toBe('{nope')
+    expect(storage.getItem(legacyProgressStorageKey)).toBeNull()
+  })
+
+  it('validates sync metadata with Zod', () => {
+    const storage = new MemoryStorage()
+    expect(loadProgressMeta('user:u1', storage)).toEqual({
+      updatedAt: new Date(0).toISOString(),
+      dirty: false,
+    })
+
+    saveProgressMeta(
+      { updatedAt: new Date().toISOString(), dirty: true },
+      'user:u1',
+      storage,
+    )
+    expect(loadProgressMeta('user:u1', storage).dirty).toBe(true)
+
+    storage.setItem(
+      progressMetaKeyFor('user:u1'),
+      JSON.stringify({ updatedAt: 'not-a-date', dirty: 'yes' }),
+    )
+    expect(loadProgressMeta('user:u1', storage)).toEqual({
+      updatedAt: new Date(0).toISOString(),
+      dirty: false,
+    })
   })
 })

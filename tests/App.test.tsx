@@ -37,6 +37,16 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
+  it('links the header logo to the home page', () => {
+    window.location.hash = '#/lesson/m3-l1'
+    render(<App />)
+    const logoLink = screen.getByRole('link', { name: 'Gezellig Go' })
+    expect(logoLink).toHaveAttribute('href', '#/')
+    expect(
+      screen.getByRole('heading', { name: 'Gezellig Go' }),
+    ).toBeInTheDocument()
+  })
+
   it('marks the active nav item', () => {
     window.location.hash = '#/review'
     render(<App />)

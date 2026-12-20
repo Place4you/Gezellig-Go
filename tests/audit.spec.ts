@@ -188,14 +188,17 @@ test.describe('Phase 3 - lessons and phrase content', () => {
       const cards = page
         .getByRole('list', { name: 'Phrases' })
         .getByRole('listitem')
-      await expect(cards).toHaveCount(lesson.itemIds.length)
+      await expect(cards).toHaveCount(1)
+      await expect(
+        page.getByText(`Card 1 of ${lesson.itemIds.length}`),
+      ).toBeVisible()
 
       for (const [index, itemId] of lesson.itemIds.entries()) {
         const item = itemsById.get(itemId)
         expect(item, `missing item ${itemId}`).toBeDefined()
         if (!item) continue
 
-        const card = cards.nth(index)
+        const card = cards.first()
         await expect(card).toContainText(item.nl)
         await expect(card).toContainText(item.en)
         await expect(card).toContainText(item.pronunciationTip)
@@ -213,6 +216,13 @@ test.describe('Phase 3 - lessons and phrase content', () => {
         ).toBeVisible()
         if (item.critical) {
           await expect(card.getByText('must know')).toBeVisible()
+        }
+
+        if (index < lesson.itemIds.length - 1) {
+          await page.getByRole('button', { name: 'Next' }).click()
+          await expect(
+            page.getByText(`Card ${index + 2} of ${lesson.itemIds.length}`),
+          ).toBeVisible()
         }
       }
 
@@ -543,7 +553,7 @@ test.describe('Phase 5 - recording (hardware not available: SIMULATED)', () => {
     await expect(playback).toBeVisible()
     await expect(playback).toHaveAttribute('src', 'blob:audit-recording')
     await expect(
-      card.getByRole('button', { name: 'Record again' }),
+      card.getByRole('button', { name: 'Re-record' }),
     ).toBeVisible()
 
     const audit = await page.evaluate(() => {
@@ -559,7 +569,7 @@ test.describe('Phase 5 - recording (hardware not available: SIMULATED)', () => {
     expect(audit.stoppedTracks).toBe(1)
 
     // Retry starts a new recording.
-    await card.getByRole('button', { name: 'Record again' }).click()
+    await card.getByRole('button', { name: 'Re-record' }).click()
     await expect(card.getByRole('button', { name: 'Stop' })).toBeVisible()
   })
 })
@@ -641,7 +651,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
       drill.locator('.drill__options button').first(),
     ).toBeDisabled()
     expect(
-      await page.evaluate(() => localStorage.getItem('gezellig-go-progress')),
+      await page.evaluate(() => localStorage.getItem('gezellig.progress.v1:guest')),
     ).toBeNull()
   })
 
@@ -765,7 +775,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
       boss.getByText('Unexpected reply! Ask the cashier to repeat.'),
     ).toHaveCount(0)
     expect(
-      await page.evaluate(() => localStorage.getItem('gezellig-go-progress')),
+      await page.evaluate(() => localStorage.getItem('gezellig.progress.v1:guest')),
     ).toBeNull()
   })
 
@@ -809,7 +819,7 @@ test.describe('Phase 6 - drills and boss fight', () => {
     ).toBeVisible()
 
     const saved = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem('gezellig-go-progress') ?? '{}'),
+      JSON.parse(localStorage.getItem('gezellig.progress.v1:guest') ?? '{}'),
     )
     expect(saved.completedLessons).toEqual([lesson.id])
     expect(saved.stamps).toEqual([`lesson:${lesson.id}`])
@@ -876,7 +886,7 @@ test.describe('Phase 7 - passport, review and persistence', () => {
     await page.goto('/')
     await page.evaluate(
       (progress) =>
-        localStorage.setItem('gezellig-go-progress', JSON.stringify(progress)),
+        localStorage.setItem('gezellig.progress.v1:guest', JSON.stringify(progress)),
       seededProgress(lessonsData.slice(0, 3).map((entry) => entry.id)),
     )
     await page.goto('/#/passport')
@@ -888,7 +898,7 @@ test.describe('Phase 7 - passport, review and persistence', () => {
 
     await page.evaluate(
       (progress) =>
-        localStorage.setItem('gezellig-go-progress', JSON.stringify(progress)),
+        localStorage.setItem('gezellig.progress.v1:guest', JSON.stringify(progress)),
       seededProgress(lessonsData.map((entry) => entry.id)),
     )
     await page.reload()
@@ -921,9 +931,9 @@ test.describe('Phase 7 - passport, review and persistence', () => {
     await page.goto(`/#/lesson/${lesson.id}`)
     await passBoss(page, lesson)
     const keys = await page.evaluate(() => Object.keys(localStorage))
-    expect(keys).toEqual(['gezellig-go-progress'])
+    expect(keys).toEqual(['gezellig.progress.v1:guest'])
     const saved = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem('gezellig-go-progress') ?? '{}'),
+      JSON.parse(localStorage.getItem('gezellig.progress.v1:guest') ?? '{}'),
     )
     expect(saved).toMatchObject({
       version: 1,
@@ -938,13 +948,13 @@ test.describe('Phase 7 - passport, review and persistence', () => {
   }) => {
     await page.goto('/')
     await page.evaluate(() =>
-      localStorage.setItem('gezellig-go-progress', '{not json'),
+      localStorage.setItem('gezellig.progress.v1:guest', '{not json'),
     )
     await page.goto('/#/passport')
     await expect(page.getByText('0 of 4 lessons completed.')).toBeVisible()
     const storage = await page.evaluate(() => ({
-      main: localStorage.getItem('gezellig-go-progress'),
-      backup: localStorage.getItem('gezellig-go-progress-backup'),
+      main: localStorage.getItem('gezellig.progress.v1:guest'),
+      backup: localStorage.getItem('gezellig.progress.v1:guest-backup'),
     }))
     expect(storage.main).toBeNull()
     expect(storage.backup).toBe('{not json')
@@ -956,14 +966,14 @@ test.describe('Phase 7 - passport, review and persistence', () => {
     await page.goto('/')
     await page.evaluate(() =>
       localStorage.setItem(
-        'gezellig-go-progress',
+        'gezellig.progress.v1:guest',
         JSON.stringify({ version: 99, completedLessons: ['m3-l1'] }),
       ),
     )
     await page.goto('/#/passport')
     await expect(page.getByText('0 of 4 lessons completed.')).toBeVisible()
     const backup = await page.evaluate(() =>
-      localStorage.getItem('gezellig-go-progress-backup'),
+      localStorage.getItem('gezellig.progress.v1:guest-backup'),
     )
     expect(backup).toContain('"version":99')
   })
@@ -1011,7 +1021,7 @@ test.describe('Phase 7 - passport, review and persistence', () => {
     await page.goto('/')
     await page.evaluate(() => {
       localStorage.setItem(
-        'gezellig-go-progress',
+        'gezellig.progress.v1:guest',
         JSON.stringify({
           version: 1,
           completedLessons: [],
@@ -1037,7 +1047,7 @@ test.describe('Phase 7 - passport, review and persistence', () => {
     await expect(page.getByText('Review session complete.')).toBeVisible()
 
     const saved = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem('gezellig-go-progress') ?? '{}'),
+      JSON.parse(localStorage.getItem('gezellig.progress.v1:guest') ?? '{}'),
     )
     expect(saved.items['m3-waar-1'].box).toBe(1)
   })
@@ -1054,7 +1064,7 @@ test.describe('Phase 7 - passport, review and persistence', () => {
     await expect(page.getByText('You passed the boss!')).toBeVisible()
 
     const saved = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem('gezellig-go-progress') ?? '{}'),
+      JSON.parse(localStorage.getItem('gezellig.progress.v1:guest') ?? '{}'),
     )
     expect(Object.keys(saved.items)).toHaveLength(6)
     for (const item of Object.values(saved.items) as { box: number }[]) {

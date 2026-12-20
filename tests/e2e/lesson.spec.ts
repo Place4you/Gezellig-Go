@@ -11,9 +11,11 @@ test('play lesson 1 from start to passport stamp', async ({ page }) => {
     }),
   ).toBeVisible()
 
-  await expect(
-    page.getByRole('list', { name: 'Phrases' }).getByRole('listitem'),
-  ).toHaveCount(6)
+  await expect(page.getByText('Card 1 of 6')).toBeVisible()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByText('Card 2 of 6')).toBeVisible()
+  await page.getByRole('button', { name: 'Previous' }).click()
+  await expect(page.getByText('Card 1 of 6')).toBeVisible()
 
   const boss = page.getByRole('region', { name: 'Boss fight' })
   await boss

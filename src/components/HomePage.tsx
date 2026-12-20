@@ -1,6 +1,7 @@
 import { getItems, lessons } from '../lib/content'
 import { getModuleMeta } from '../lib/modules'
 import { loadProgress } from '../lib/progress'
+import { getActiveProfileId } from '../lib/profile'
 import { reviewQueue } from '../lib/review'
 import {
   ArrowRightIcon,
@@ -13,7 +14,7 @@ import {
 type Step = 'done' | 'next' | 'upcoming'
 
 export default function HomePage() {
-  const progress = loadProgress()
+  const progress = loadProgress(undefined, getActiveProfileId())
   const completed = new Set(progress.completedLessons)
   const moduleId = lessons[0]?.moduleId ?? 'module-3'
   const meta = getModuleMeta(moduleId)

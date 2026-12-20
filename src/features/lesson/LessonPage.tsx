@@ -3,9 +3,12 @@ import DraftNotice from '../../components/DraftNotice'
 import PhraseCard from '../../components/PhraseCard'
 import { ArrowRightIcon, StarIcon } from '../../components/icons'
 import { getItems, getLesson, lessons } from '../../lib/content'
+import { getModuleMeta, moduleProgress } from '../../lib/modules'
 import { awardStamps } from '../../lib/passport'
 import { completeLesson, loadProgress, saveProgress } from '../../lib/progress'
+import { getActiveProfileId } from '../../lib/profile'
 import { enrollItems } from '../../lib/review'
+import { syncInBackground } from '../../lib/sync'
 import BossFight from './BossFight'
 import DrillCard from './DrillCard'
 
@@ -18,8 +21,11 @@ const steps = [
 
 export default function LessonPage({ lessonId }: { lessonId: string }) {
   const lesson = getLesson(lessonId)
-  const [progress, setProgress] = useState(() => loadProgress())
+  const [progress, setProgress] = useState(() =>
+    loadProgress(undefined, getActiveProfileId()),
+  )
   const [activeStep, setActiveStep] = useState(1)
+  const [cardIndex, setCardIndex] = useState(0)
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return
@@ -60,21 +66,27 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
   const lessonIndex = lessons.findIndex((entry) => entry.id === currentLessonId)
   const nextLesson = lessons[lessonIndex + 1]
   const isComplete = progress.completedLessons.includes(lesson.id)
+  const moduleMeta = getModuleMeta(lesson.moduleId)
+  const moduleLessons = lessons.filter(
+    (entry) => entry.moduleId === lesson.moduleId,
+  )
+  const moduleStats = moduleProgress(progress.completedLessons, moduleLessons)
+  const currentItem = items[cardIndex]
 
   function handleBossPassed() {
-    setProgress((current) => {
-      // One object, one save: completion + stamps + first review enrollment.
-      const next = awardStamps(
-        enrollItems(
-          completeLesson(current, currentLessonId),
-          currentItemIds,
-          new Date(),
-        ),
-        lessons,
-      )
-      saveProgress(next)
-      return next
-    })
+    // One object, one save: completion + stamps + first review enrollment.
+    const next = awardStamps(
+      enrollItems(
+        completeLesson(progress, currentLessonId),
+        currentItemIds,
+        new Date(),
+      ),
+      lessons,
+    )
+    saveProgress(next, undefined, getActiveProfileId())
+    setProgress(next)
+    // Milestone: push to the account in the background when signed in.
+    void syncInBackground()
   }
 
   function goToStep(index: number, id: string) {
@@ -116,6 +128,26 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
           ))}
         </ol>
       </nav>
+
+      <div className="lesson-module-progress">
+        <div
+          className="module-progress"
+          role="progressbar"
+          aria-label={`Module ${moduleMeta.number} progress`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={moduleStats.percent}
+        >
+          <span
+            className="module-progress__fill"
+            style={{ width: `${moduleStats.percent}%` }}
+          />
+        </div>
+        <p className="module-progress__text">
+          Module {moduleMeta.number} · {moduleStats.done} of {moduleStats.total}{' '}
+          missions · {moduleStats.percent}%
+        </p>
+      </div>
 
       <header className="lesson-header lesson-stage" id="scene">
         <p className="lesson-header__label">Mission</p>
@@ -168,11 +200,45 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
           </p>
         </details>
 
-        <ol className="phrase-list" aria-label="Phrases">
-          {items.map((item) => (
-            <PhraseCard key={item.id} item={item} />
-          ))}
-        </ol>
+        <div className="phrase-deck">
+          {currentItem && (
+            <>
+              <div className="phrase-deck__head">
+                <p className="phrase-deck__counter" role="status">
+                  Card {cardIndex + 1} of {items.length}
+                </p>
+                <p className="phrase-deck__hint">
+                  One phrase at a time - listen, then say it aloud.
+                </p>
+              </div>
+              <ol className="phrase-list" aria-label="Phrases">
+                <PhraseCard key={currentItem.id} item={currentItem} />
+              </ol>
+              <div className="phrase-deck__controls">
+                <button
+                  type="button"
+                  className="btn btn--outline"
+                  onClick={() => setCardIndex((index) => Math.max(index - 1, 0))}
+                  disabled={cardIndex === 0}
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  onClick={() =>
+                    setCardIndex((index) =>
+                      Math.min(index + 1, items.length - 1),
+                    )
+                  }
+                  disabled={cardIndex >= items.length - 1}
+                >
+                  Next
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </section>
 
       <section
