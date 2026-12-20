@@ -19,7 +19,10 @@ describe('LessonPage', () => {
         name: 'Find what you need in the supermarket.',
       }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Card 1 of 6')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Phrase progress' })).toHaveAttribute(
+      'aria-valuenow',
+      '1',
+    )
     const phrases = within(screen.getByRole('list', { name: 'Phrases' }))
     expect(phrases.getAllByRole('listitem')).toHaveLength(1)
     expect(
@@ -28,13 +31,19 @@ describe('LessonPage', () => {
     expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText('Card 2 of 6')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Phrase progress' })).toHaveAttribute(
+      'aria-valuenow',
+      '2',
+    )
     expect(
       phrases.queryByText('Excuseer, waar vind ik de melk?'),
     ).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
-    expect(screen.getByText('Card 1 of 6')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Phrase progress' })).toHaveAttribute(
+      'aria-valuenow',
+      '1',
+    )
   })
 
   it('shows a draft badge in development for the visible draft card', () => {

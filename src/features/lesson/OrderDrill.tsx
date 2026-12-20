@@ -2,7 +2,13 @@ import { useMemo, useState } from 'react'
 import type { Item } from '../../content/schema'
 import { normalizeAnswer, shuffleTokens, splitWords } from './drills'
 
-export default function OrderDrill({ item }: { item: Item }) {
+export default function OrderDrill({
+  item,
+  onAnswered,
+}: {
+  item: Item
+  onAnswered?: () => void
+}) {
   const tokens = useMemo(() => {
     const words = splitWords(item.nl).map((word, position) => ({
       word,
@@ -18,6 +24,7 @@ export default function OrderDrill({ item }: { item: Item }) {
 
   function check() {
     setChecked(normalizeAnswer(answer) === normalizeAnswer(item.nl))
+    onAnswered?.()
   }
 
   function reset() {

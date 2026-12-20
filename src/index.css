@@ -404,8 +404,9 @@ main {
   justify-items: start;
   gap: 0.15rem;
   padding: 0.7rem 0.75rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  /* Soft ice tint: distinct from the cream canvas without harsh contrast. */
+  background: #eef4f8;
+  border: 1px solid #dce7ef;
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
 }
@@ -559,7 +560,23 @@ main {
 }
 
 .journey__step.is-upcoming .lesson-card {
+  /* Warm sand for not-started missions. */
+  background: #f8f2e7;
+  border-color: #eadfca;
   border-style: dashed;
+}
+
+.journey__step.is-next .lesson-card {
+  /* The active mission gets the strongest (still soft) tint and a real border. */
+  background: #fdf0e2;
+  border-color: #e2b183;
+  box-shadow: 0 4px 14px rgba(194, 89, 10, 0.08);
+}
+
+.journey__step.is-done .lesson-card {
+  /* Pale mint for completed missions. */
+  background: #edf5ee;
+  border-color: #d3e4d6;
 }
 
 .lesson-card {
@@ -922,21 +939,24 @@ main {
 }
 
 .phrase-deck__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
+  display: grid;
+  gap: 0.35rem;
   margin-bottom: 0.6rem;
 }
 
-.phrase-deck__counter {
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-accent-strong);
+.phrase-progress {
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+
+.phrase-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transition: width 0.25s ease;
 }
 
 .phrase-deck__hint {
@@ -958,6 +978,70 @@ main {
 .phrase-deck__controls .btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.stage-indicator {
+  margin: 0 0 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
+}
+
+.stage-start {
+  margin-top: 0.75rem;
+}
+
+.stage-nav {
+  display: flex;
+  gap: 0.6rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.stage-nav .btn {
+  flex: 1;
+  min-height: 44px;
+}
+
+.lesson-steps button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.vocab-intro {
+  margin: 0 0 0.9rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #cfe0d1;
+  border-left: 3px solid var(--color-sage);
+  border-radius: var(--radius-sm);
+  background: var(--color-sage-soft);
+}
+
+.vocab-intro__label {
+  margin: 0 0 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-sage-strong);
+}
+
+.vocab-intro__nl {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+.vocab-intro__en {
+  margin: 0.1rem 0 0.35rem;
+  font-size: 0.85rem;
+}
+
+.vocab-intro__peek {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
 }
 
 .phrase-card {

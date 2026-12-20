@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { guestProfileId } from '../../lib/progress'
+import { getActiveProfileId } from '../../lib/profile'
 import {
   ApiError,
   getCurrentUser,
@@ -37,7 +39,10 @@ function syncMessage(result: BackgroundSyncResult): string {
 }
 
 export default function ProfilePage() {
-  const [status, setStatus] = useState<Status>('checking')
+  const [status, setStatus] = useState<Status>(() =>
+    // Guests never touch the network: local mode is immediate and offline-safe.
+    getActiveProfileId() === guestProfileId ? 'guest' : 'checking',
+  )
   const [user, setUser] = useState<SessionUser | null>(() => getCurrentUser())
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -47,6 +52,7 @@ export default function ProfilePage() {
   const [dirty, setDirty] = useState(() => isProgressDirty())
 
   useEffect(() => {
+    if (getActiveProfileId() === guestProfileId) return
     let live = true
     async function check() {
       try {

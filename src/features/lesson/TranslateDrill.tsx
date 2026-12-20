@@ -2,13 +2,20 @@ import { useState, type FormEvent } from 'react'
 import type { Item } from '../../content/schema'
 import { normalizeAnswer } from './drills'
 
-export default function TranslateDrill({ item }: { item: Item }) {
+export default function TranslateDrill({
+  item,
+  onAnswered,
+}: {
+  item: Item
+  onAnswered?: () => void
+}) {
   const [value, setValue] = useState('')
   const [checked, setChecked] = useState<boolean | null>(null)
 
   function check(event: FormEvent) {
     event.preventDefault()
     setChecked(normalizeAnswer(value) === normalizeAnswer(item.en))
+    onAnswered?.()
   }
 
   return (

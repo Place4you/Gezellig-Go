@@ -36,6 +36,7 @@ afterEach(() => {
 
 describe('ProfilePage fallbacks', () => {
   it('stays local-only when sync is not configured', async () => {
+    setActiveProfileId('user:u1')
     mockFetch(() => ({ status: 503 }))
     render(<ProfilePage />)
     expect(
@@ -47,6 +48,7 @@ describe('ProfilePage fallbacks', () => {
   })
 
   it('reports offline without losing the guest UI', async () => {
+    setActiveProfileId('user:u1')
     mockFetch(() => {
       throw new TypeError('Failed to fetch')
     })
@@ -56,15 +58,17 @@ describe('ProfilePage fallbacks', () => {
     ).toBeInTheDocument()
   })
 
-  it('starts as a guest when there is no session', async () => {
-    mockFetch(() => ({ status: 401 }))
+  it('starts as a guest without any network call', async () => {
+    mockFetch(() => ({ status: 500 }))
     render(<ProfilePage />)
     expect(
       await screen.findByText('Guest · progress saved on this device'),
     ).toBeInTheDocument()
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it('shows a signed-in profile when a session exists', async () => {
+    setActiveProfileId('user:u1')
     mockFetch(() => ({
       status: 200,
       body: { user: { id: 'u1', email: 'learner@example.com' } },
@@ -76,11 +80,10 @@ describe('ProfilePage fallbacks', () => {
   })
 
   it('shows a generic error when login fails', async () => {
-    mockFetch((url) =>
-      url.endsWith('/auth/me')
-        ? { status: 401 }
-        : { status: 401, body: { error: 'Email or password is incorrect.' } },
-    )
+    mockFetch(() => ({
+      status: 401,
+      body: { error: 'Email or password is incorrect.' },
+    }))
     render(<ProfilePage />)
     await screen.findByText('Guest · progress saved on this device')
 

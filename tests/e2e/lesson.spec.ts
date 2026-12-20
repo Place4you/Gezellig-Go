@@ -11,11 +11,17 @@ test('play lesson 1 from start to passport stamp', async ({ page }) => {
     }),
   ).toBeVisible()
 
-  await expect(page.getByText('Card 1 of 6')).toBeVisible()
-  await page.getByRole('button', { name: 'Next' }).click()
-  await expect(page.getByText('Card 2 of 6')).toBeVisible()
-  await page.getByRole('button', { name: 'Previous' }).click()
-  await expect(page.getByText('Card 1 of 6')).toBeVisible()
+  await expect(
+    page.getByRole('progressbar', { name: 'Phrase progress' }),
+  ).toHaveAttribute('aria-valuenow', '1')
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(
+    page.getByRole('progressbar', { name: 'Phrase progress' }),
+  ).toHaveAttribute('aria-valuenow', '2')
+  await page.getByRole('button', { name: 'Previous', exact: true }).click()
+  await expect(
+    page.getByRole('progressbar', { name: 'Phrase progress' }),
+  ).toHaveAttribute('aria-valuenow', '1')
 
   const boss = page.getByRole('region', { name: 'Boss fight' })
   await boss
@@ -32,6 +38,40 @@ test('play lesson 1 from start to passport stamp', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Passport' }).click()
   await expect(page.getByText('1 of 4 lessons completed.')).toBeVisible()
+
+  // The header logo resets to Home through the hash router.
+  await page.getByRole('link', { name: 'Gezellig Go' }).click()
+  await expect(page.getByRole('heading', { name: 'Welcome!' })).toBeVisible()
+  await expect(page).toHaveURL(/#\/$/)
+})
+
+test('the mobile lesson is a gated stepped deck', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/lesson/m3-l1')
+
+  await expect(
+    page.getByRole('button', { name: 'Start phrases' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Phrases', exact: true }),
+  ).toBeDisabled()
+
+  await page.getByRole('button', { name: 'Start phrases' }).click()
+  await expect(
+    page.getByRole('progressbar', { name: 'Phrase progress' }),
+  ).toHaveAttribute('aria-valuenow', '1')
+  await expect(page.getByRole('button', { name: 'Next stage' })).toBeDisabled()
+  await expect(page.getByText(/Card \d+ of \d+/)).toHaveCount(0)
+
+  for (let index = 0; index < 5; index++) {
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+  }
+  await expect(
+    page.getByRole('progressbar', { name: 'Phrase progress' }),
+  ).toHaveAttribute('aria-valuenow', '6')
+  await expect(page.getByRole('button', { name: 'Next stage' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Next stage' }).click()
+  await expect(page.getByText('Step 3 of 4 · Practice')).toBeVisible()
 })
 
 test('works offline after the first load', async ({ page, context }) => {

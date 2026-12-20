@@ -1,4 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
 
@@ -45,6 +50,15 @@ describe('App', () => {
     expect(
       screen.getByRole('heading', { name: 'Gezellig Go' }),
     ).toBeInTheDocument()
+  })
+
+  it('offers a profile entry in the main navigation', () => {
+    render(<App />)
+    const nav = within(screen.getByRole('navigation', { name: 'Main' }))
+    expect(nav.getByRole('link', { name: 'Profile' })).toHaveAttribute(
+      'href',
+      '#/profile',
+    )
   })
 
   it('marks the active nav item', () => {

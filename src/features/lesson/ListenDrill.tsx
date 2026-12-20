@@ -6,9 +6,11 @@ import { buildOptions } from './drills'
 export default function ListenDrill({
   item,
   pool,
+  onAnswered,
 }: {
   item: Item
   pool: Item[]
+  onAnswered?: () => void
 }) {
   const [answer, setAnswer] = useState<string | null>(null)
   const [showText, setShowText] = useState(false)
@@ -41,7 +43,10 @@ export default function ListenDrill({
           <button
             key={option}
             type="button"
-            onClick={() => setAnswer(option)}
+            onClick={() => {
+              setAnswer(option)
+              onAnswered?.()
+            }}
             disabled={answer !== null}
             className={
               answer === null

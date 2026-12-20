@@ -1,6 +1,6 @@
 # Progress (keep short: move old log entries to PROGRESS_ARCHIVE.md)
 Phase: 4
-Last done: Z2H upgrade (lesson deck, header/favicon, optional account sync)
+Last done: Z2H follow-up (Profile entry, card tints, mobile stepped lesson, vocab scaffolding)
 Next: phone checks (GATE 2/3) and a live-DB sync check; T44 public deploy
 Blocked: T14 audio, T13 native review
 
@@ -12,7 +12,7 @@ Blocked: T14 audio, T13 native review
 - GATE 2: play lesson 1 on a real phone.
 - GATE 3: finish the whole module on a phone.
 - T44: check the public Netlify link on a phone. The root-base fix (b44e393) is already on origin/main; confirm Netlify deployed the current main (or trigger a redeploy in Netlify) and walk the phone checklist below.
-- Sync setup (optional): connect Netlify DB, run `db/schema.sql`, and set `SESSION_SECRET` in Netlify. Without them the app stays local-only and the API answers 503.
+- Sync setup (optional): follow docs/NETLIFY_SETUP.md (connect Netlify DB, run `db/schema.sql`, set `SESSION_SECRET`, redeploy). Without them the app stays local-only and the API answers 503.
 
 ## Open questions
 - Which licence? (T04)
@@ -69,3 +69,4 @@ Format: date | task | what changed | verified how | not verified
 2026-12-20 | Z2H upgrade | Docs first: DECISIONS records optional Netlify DB sync, scrypt + signed HttpOnly cookie auth and namespaced storage; CHECKS and ARCHITECTURE state sync-only network use, local-only recordings, offline 112; About discloses accounts, speech recognition and audio credits | documentation only | live DB behavior not checked
 2026-12-20 | Z2H upgrade | Header logo centered in a Home link; favicon-32.png now has transparent corners and apple-touch-icon.png is full-bleed orange (no white corners); lesson phrases are a one-card deck with counter and Previous/Next; module progress bar; card/stamp motion only under prefers-reduced-motion: no-preference; scroll-padding for the sticky step bar | `npm run check`; overflow audit at 360/390/768/1440; icon corner pixels inspected | real phone not tested (GATE 2/3)
 2026-12-20 | Z2H upgrade | Optional accounts/sync: profile-namespaced localStorage with legacy migration; sync merge by newest updatedAt; dirty flag, logout flush-before-clear, pagehide beacon; Netlify Function API (signup/login/logout/me/progress) with scrypt, signed session cookie, Zod payload, parameterized SQL, rate limits; db/schema.sql; Profile page with local-only fallbacks; `pg` added (free, MIT) | `npm run check`: 27 files, 151 tests; `npm run test:e2e`: 2 passed; full audit suite 64 passed | live Postgres/auth, real cookie behavior and phone sync are unverified (no DB credentials here); functions are linted but outside the tsc project
+2026-12-20 | Z2H follow-up | Profile discoverability: Profile tab in the bottom nav (5 items) and docs/NETLIFY_SETUP.md; guests never call the network on the Profile page. Homepage card hierarchy: ice tint for "How this works", sand for upcoming, peach + border for the active mission, mint for completed (text contrast 4.87-14.31, all AA). Mobile (<=600px) lesson is now a gated stepped deck (Scene -> Phrases -> Practice -> Boss, re-visitable, swipe, 44px controls, step indicator) with progress bars and no "Card X of N"; desktop keeps the full stack. Translate drills get a "New vocab" micro-card (phrase, meaning, audio, Peek hint) | `npm run check`: 28 files, 157 tests; `npm run test:e2e`: 3 passed (incl. mobile gating and logo-to-home); audit suite: 65 passed (overflow 360/390/768/1440, a11y, contrast, reduced motion) | live Netlify DB/auth, real phone/iOS and real swipe gestures are manual; Netlify dashboard setup steps are listed in docs/NETLIFY_SETUP.md

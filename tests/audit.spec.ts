@@ -47,6 +47,7 @@ test.describe('Phase 2 - navigation and first-time experience', () => {
     { name: 'passport', hash: '#/passport', heading: 'Passport' },
     { name: 'emergency', hash: '#/emergency', heading: 'Emergency' },
     { name: 'about', hash: '#/about', heading: 'About Gezellig Go' },
+    { name: 'profile', hash: '#/profile', heading: 'Profile' },
   ]
 
   for (const route of routes) {
@@ -81,7 +82,7 @@ test.describe('Phase 2 - navigation and first-time experience', () => {
     await page.goto('/')
     const nav = page.getByRole('navigation', { name: 'Main' })
 
-    for (const label of ['Review', 'Passport', 'Emergency', 'Home']) {
+    for (const label of ['Review', 'Passport', 'Emergency', 'Profile', 'Home']) {
       await nav.getByRole('link', { name: label }).click()
       await expect(nav.getByRole('link', { name: label })).toHaveAttribute(
         'aria-current',
@@ -190,8 +191,8 @@ test.describe('Phase 3 - lessons and phrase content', () => {
         .getByRole('listitem')
       await expect(cards).toHaveCount(1)
       await expect(
-        page.getByText(`Card 1 of ${lesson.itemIds.length}`),
-      ).toBeVisible()
+        page.getByRole('progressbar', { name: 'Phrase progress' }),
+      ).toHaveAttribute('aria-valuenow', '1')
 
       for (const [index, itemId] of lesson.itemIds.entries()) {
         const item = itemsById.get(itemId)
@@ -221,8 +222,8 @@ test.describe('Phase 3 - lessons and phrase content', () => {
         if (index < lesson.itemIds.length - 1) {
           await page.getByRole('button', { name: 'Next' }).click()
           await expect(
-            page.getByText(`Card ${index + 2} of ${lesson.itemIds.length}`),
-          ).toBeVisible()
+            page.getByRole('progressbar', { name: 'Phrase progress' }),
+          ).toHaveAttribute('aria-valuenow', String(index + 2))
         }
       }
 
@@ -1248,6 +1249,7 @@ test.describe('Phase 9 - responsive and accessibility', () => {
     { name: 'passport', path: '/#/passport' },
     { name: 'emergency', path: '/#/emergency' },
     { name: 'about', path: '/#/about' },
+    { name: 'profile', path: '/#/profile' },
   ]
 
   for (const viewport of viewports) {
@@ -1315,7 +1317,7 @@ test.describe('Phase 9 - responsive and accessibility', () => {
         return { width: Math.round(rect.width), height: Math.round(rect.height) }
       }),
     )
-    expect(boxes).toHaveLength(4)
+    expect(boxes).toHaveLength(5)
     for (const box of boxes) {
       expect(box.height).toBeGreaterThanOrEqual(48)
       expect(box.width).toBeGreaterThanOrEqual(44)
@@ -1511,6 +1513,7 @@ test.describe('Phase 10 - technical and production health', () => {
     { name: 'passport', path: '/#/passport' },
     { name: 'emergency', path: '/#/emergency' },
     { name: 'about', path: '/#/about' },
+    { name: 'profile', path: '/#/profile' },
     { name: 'not-found', path: '/#/nope' },
   ]
 

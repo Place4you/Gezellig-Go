@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
-import type { Item } from '../src/content/schema'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Drill, Item } from '../src/content/schema'
+import DrillCard from '../src/features/lesson/DrillCard'
 import ListenDrill from '../src/features/lesson/ListenDrill'
 import OrderDrill from '../src/features/lesson/OrderDrill'
 import TranslateDrill from '../src/features/lesson/TranslateDrill'
@@ -95,5 +96,47 @@ describe('OrderDrill', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     expect(screen.getByText('Your answer: …')).toBeInTheDocument()
+  })
+})
+
+describe('DrillCard scaffolding', () => {
+  const translateDrill: Drill = {
+    id: 'd-translate',
+    type: 'translate',
+    itemIds: [item.id],
+  }
+
+  it('introduces new vocab with audio and meaning before a translation task', () => {
+    render(<DrillCard drill={translateDrill} items={[item]} pool={pool} />)
+
+    const intro = screen.getByRole('complementary', { name: 'New vocab' })
+    expect(intro).toHaveTextContent('Mag ik een tasje?')
+    expect(intro).toHaveTextContent('Could I have a bag?')
+    expect(
+      within(intro).getByRole('button', { name: 'Play: Mag ik een tasje?' }),
+    ).toBeInTheDocument()
+    expect(
+      within(intro).getByRole('button', { name: 'Slow: Mag ik een tasje?' }),
+    ).toBeInTheDocument()
+    expect(within(intro).getByText('Peek / hint')).toBeInTheDocument()
+    // The hint is optional: the drill itself stays usable.
+    expect(screen.getByLabelText('Your translation')).toBeInTheDocument()
+  })
+
+  it('reports an answered drill to the lesson stage', () => {
+    const answered = vi.fn()
+    render(
+      <DrillCard
+        drill={translateDrill}
+        items={[item]}
+        pool={pool}
+        onAnswered={answered}
+      />,
+    )
+    fireEvent.change(screen.getByLabelText('Your translation'), {
+      target: { value: 'x' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    expect(answered).toHaveBeenCalledWith('d-translate')
   })
 })

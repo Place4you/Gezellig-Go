@@ -7,6 +7,7 @@ import {
   HomeIcon,
   PassportIcon,
   ReviewIcon,
+  UserIcon,
 } from './components/icons'
 import LessonPage from './features/lesson/LessonPage'
 import ReviewPage from './features/review/ReviewPage'
@@ -20,6 +21,7 @@ const navItems = [
   { href: '/review', label: 'Review', Icon: ReviewIcon },
   { href: '/passport', label: 'Passport', Icon: PassportIcon },
   { href: '/emergency', label: 'Emergency', Icon: EmergencyIcon },
+  { href: '/profile', label: 'Profile', Icon: UserIcon },
 ] as const
 
 function NotFoundPage() {
